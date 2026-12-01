@@ -159,11 +159,16 @@
   .mining-note { margin-top: 24px; }
   @media (max-width: 900px) { .industries .wrap { grid-template-columns: 1fr; } }
 
-  /* Repair band */
-  .repair { background: var(--cyan); color: var(--night); padding: 40px 0; }
-  .repair .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
-  .repair h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
-  .repair p { margin: 6px 0 0; max-width: 60ch; }
+  /* Plate repair */
+  .repair { background: var(--cyan); color: var(--night); }
+  .repair .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; padding: 0; max-width: none; }
+  .repair-copy { padding: clamp(48px, 7vw, 96px) clamp(20px, 4vw, 56px); padding-left: max(clamp(20px, 4vw, 40px), calc((100vw - var(--wrap)) / 2 + 40px)); }
+  .repair h2 { max-width: 14ch; }
+  .repair p { max-width: 46ch; margin: 20px 0 0; }
+  .repair .btn { margin-top: 32px; }
+  .repair figure { margin: 0; min-height: 320px; }
+  .repair figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-width: 860px) { .repair .wrap { grid-template-columns: 1fr; } .repair figure { order: -1; max-height: 340px; } }
 
   /* Founders */
   .founders { padding: clamp(64px, 9vw, 120px) 0; }
@@ -243,7 +248,7 @@
 
   <div class="hero-body">
     <div class="wrap">
-      <h1 id="hero-title">Filter presses, plates and cloth, matched to your slurry.</h1>
+      <h1 id="hero-title">Filter presses, plates, and cloth, matched to your slurry.</h1>
       <p class="lede">We design filter presses and supply plates, cloth, belts and OEM parts for mining, chemical and wastewater operations, from Dover, New Hampshire to sites worldwide.</p>
       <div class="hero-actions">
         <a class="btn btn-quote" href="#quote">Request a quote</a>
@@ -337,11 +342,12 @@
 
   <section class="repair" aria-labelledby="repair-title">
     <div class="wrap">
-      <div>
+      <div class="repair-copy">
         <h2 id="repair-title">Cracked plate? Repair it before you replace it.</h2>
-        <p>Most damaged plates can be repaired for far less than a new one.</p>
+        <p>A cracked, broken or warped plate won't seal, and your cake suffers. Most damaged plates can be repaired for far less than a new one. If yours can't, we'll supply a replacement that fits your press.</p>
+        <a class="btn btn-dark" href="#quote">Ask about a plate repair</a>
       </div>
-      <a class="btn btn-dark" href="#quote">Ask about a plate repair</a>
+      <figure><img src="img/plate-detail.jpg" alt="Close-up of a filter plate feed port and drainage surface" loading="lazy"></figure>
     </div>
   </section>
 
