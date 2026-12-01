@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pure Filtration | Filter presses, plates and cloth (preview)</title>
+<meta name="description" content="Homepage redesign preview for Pure Filtration LLC, Dover, NH.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #EDF0F3;
+    --surface: #FFFFFF;
+    --ink: #0F1E45;
+    --muted: #4A5878;
+    --line: #CDD4DE;
+    --blue: #22499E;
+    --blue-deep: #0B1C4A;
+    --green: #057A40;
+    --plate: #D9D4C3;
+    --wrap: 1200px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font-family: "Archivo", system-ui, sans-serif;
+    font-variation-settings: "wdth" 100;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--ground);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+  h1, h2, h3 {
+    font-variation-settings: "wdth" 115;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  h3 { font-size: 1.25rem; font-variation-settings: "wdth" 108; font-weight: 750; line-height: 1.2; letter-spacing: 0; }
+  .lede { font-size: 1.1875rem; color: var(--muted); max-width: 60ch; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: .5em;
+    padding: .8em 1.35em;
+    border-radius: 6px;
+    font: inherit; font-weight: 650; font-size: 1rem;
+    text-decoration: none; cursor: pointer;
+    border: 2px solid transparent;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn-quote { background: var(--green); color: #fff; }
+  .btn-quote:hover { background: #04652F; }
+  .btn-line { border-color: var(--ink); color: var(--ink); background: transparent; }
+  .btn-line:hover { background: var(--ink); color: #fff; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .wrap { display: flex; align-items: center; gap: 32px; height: 76px; }
+  .logo img { height: 34px; width: auto; }
+  .main-nav { display: flex; gap: 28px; margin-right: auto; }
+  .main-nav a { color: var(--ink); text-decoration: none; font-weight: 550; font-size: .975rem; padding: 6px 0; border-bottom: 2px solid transparent; }
+  .main-nav a:hover { border-bottom-color: var(--blue); }
+  .header-phone { color: var(--ink); text-decoration: none; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .site-header .btn { padding: .6em 1.1em; }
+  @media (max-width: 980px) {
+    .main-nav { display: none; }
+    .header-phone { margin-left: auto; }
+  }
+  @media (max-width: 560px) {
+    .site-header .btn, .header-phone { display: none; }
+    .logo img { height: 28px; }
+  }
+
+  /* Hero */
+  .hero { padding: clamp(40px, 6vw, 72px) 0 clamp(48px, 7vw, 96px); overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hero h1 {
+    font-size: clamp(2.4rem, 4.4vw, 3.9rem);
+    font-variation-settings: "wdth" 110;
+    font-weight: 850;
+    line-height: .98;
+    letter-spacing: -0.025em;
+  }
+  .hero .lede { margin: 24px 0 32px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-meta { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--muted); font-size: .95rem; }
+  .hero-meta strong { color: var(--ink); font-weight: 700; }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    max-height: 620px;
+    width: 100%;
+    background-color: #E3E8EE;
+    background-image:
+      linear-gradient(rgba(34,73,158,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,73,158,.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .stage canvas:active { cursor: grabbing; }
+  .stage-caption {
+    position: absolute; left: 20px; right: 20px; bottom: 16px;
+    display: flex; justify-content: space-between; align-items: end; gap: 16px;
+    font-size: .9rem; color: var(--muted);
+    pointer-events: none;
+  }
+  .stage-caption b { display: block; color: var(--ink); font-weight: 700; font-size: 1rem; }
+  .drag-hint { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .stage-fallback { position: absolute; inset: 12% 12% 22%; object-fit: contain; display: none; }
+  .stage.no-webgl .stage-fallback { display: block; }
+  .stage.no-webgl .drag-hint { display: none; }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .stage { aspect-ratio: 4 / 3.4; }
+  }
+
+  /* Supply tabs */
+  .supply { background: var(--surface); padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
+  .supply-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
+  .tabs { display: inline-flex; background: var(--ground); border-radius: 8px; padding: 4px; gap: 4px; }
+  .tabs button {
+    font: inherit; font-weight: 650; font-size: .975rem;
+    border: 0; background: transparent; color: var(--muted);
+    padding: .6em 1.2em; border-radius: 6px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .tabs button:hover:not([aria-selected="true"]) { color: var(--ink); }
+
+  .product-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+  .product { grid-column: span 2; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; }
+  .product:nth-child(-n+2) { grid-column: span 3; }
+  .product figure { margin: 0; height: 240px; display: flex; align-items: center; justify-content: center; padding: 18px; background: #fff; border-bottom: 1px solid var(--line); }
+  .product:nth-child(-n+2) figure { height: 300px; }
+  .product figure img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+  .product figure.photo { padding: 0; }
+  .product figure.photo img { width: 100%; height: 100%; object-fit: cover; }
+  .product .body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .product p { margin: 0; color: var(--muted); font-size: .975rem; }
+  .product .spec { margin-top: auto; padding-top: 12px; font-weight: 650; color: var(--blue); font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .product:hover { border-color: var(--blue); }
+  @media (max-width: 900px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+    .product, .product:nth-child(-n+2) { grid-column: span 1; }
+  }
+  @media (max-width: 560px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  .service-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 48px; }
+  .service-list li { padding: 22px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  .service-list p { margin: 0; color: var(--muted); }
+
+  .industry-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .industry { background: #fff; padding: 22px 22px 26px; min-height: 140px; display: flex; flex-direction: column; gap: 6px; }
+  .industry p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .industry.feature { grid-column: span 2; background: var(--ink); color: #fff; }
+  .industry.feature p { color: #C5CEE4; }
+  @media (max-width: 900px) { .industry-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  [role="tabpanel"][hidden] { display: none; }
+
+  /* Process */
+  .process { padding: clamp(64px, 9vw, 120px) 0; }
+  .process .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .process-intro { position: sticky; top: 120px; }
+  .process-intro .lede { margin-top: 18px; }
+  .process-intro img { margin-top: 32px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 64px 1fr; gap: 4px 20px; padding: 30px 0; border-top: 1px solid var(--line); }
+  .steps li:last-child { border-bottom: 1px solid var(--line); }
+  .steps li::before {
+    content: counter(step);
+    grid-row: span 2;
+    font-variation-settings: "wdth" 125; font-weight: 850; font-size: 2.6rem; line-height: 1;
+    color: var(--blue);
+  }
+  .steps p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .steps a { font-weight: 650; }
+  @media (max-width: 860px) {
+    .process .wrap { grid-template-columns: 1fr; }
+    .process-intro { position: static; }
+  }
+
+  /* Plate repair */
+  .repair { background: var(--blue-deep); color: #fff; }
+  .repair .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; padding: 0; max-width: none; }
+  .repair-copy { padding: clamp(48px, 7vw, 96px) clamp(20px, 4vw, 56px); padding-left: max(clamp(20px, 4vw, 40px), calc((100vw - var(--wrap)) / 2 + 40px)); }
+  .repair h2 { max-width: 14ch; }
+  .repair p { color: #C5CEE4; max-width: 46ch; margin: 20px 0 0; }
+  .repair .btn { margin-top: 32px; background: #fff; color: var(--blue-deep); }
+  .repair .btn:hover { background: var(--plate); }
+  .repair figure { margin: 0; min-height: 320px; }
+  .repair figure img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 860px) { .repair .wrap { grid-template-columns: 1fr; } .repair figure { order: -1; max-height: 340px; } }
+
+  /* Founders */
+  .founders { padding: clamp(64px, 9vw, 120px) 0; }
+  .founders-head { max-width: 760px; }
+  .founders-head .lede { margin-top: 18px; }
+  .founder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 44px; }
+  .founder { display: grid; grid-template-columns: 132px 1fr; gap: 24px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+  .founder img { width: 132px; height: 132px; object-fit: cover; border-radius: 6px; }
+  .founder .years { font-weight: 650; color: var(--blue); font-size: .95rem; margin: 4px 0 10px; }
+  .founder p { margin: 0; color: var(--muted); font-size: .975rem; }
+  .founder a { display: inline-block; margin-top: 12px; font-weight: 600; font-size: .95rem; }
+  @media (max-width: 860px) { .founder-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .founder { grid-template-columns: 1fr; } }
+
+  /* Downloads */
+  .downloads { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0; }
+  .downloads .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); }
+  .downloads .lede { margin-top: 16px; }
+  .file-list { list-style: none; margin: 0; padding: 0; }
+  .file-list a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 4px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
+  .file-list li:last-child a { border-bottom: 1px solid var(--line); }
+  .file-list a:hover { color: var(--blue); }
+  .file-list .kind { font-weight: 500; color: var(--muted); font-size: .875rem; white-space: nowrap; }
+  .file-list .questionnaire { background: var(--ground); padding-left: 14px; padding-right: 14px; border-radius: 6px; border-top-color: transparent; margin-bottom: 12px; }
+  @media (max-width: 860px) { .downloads .wrap { grid-template-columns: 1fr; } }
+
+  /* Quote */
+  .quote { padding: clamp(64px, 9vw, 120px) 0; }
+  .quote .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); }
+  .quote .lede { margin-top: 16px; }
+  .contact-block { margin-top: 32px; display: grid; gap: 18px; font-style: normal; }
+  .contact-block div { display: grid; gap: 2px; }
+  .contact-block span { color: var(--muted); font-size: .9rem; }
+  .contact-block a { color: var(--ink); font-weight: 650; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .contact-block a:hover { color: var(--blue); }
+  form { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(22px, 3vw, 36px); display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+  .field { display: grid; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-weight: 600; font-size: .95rem; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; font-size: 1rem; color: var(--ink);
+    padding: .7em .8em; border: 1px solid #AEB8C6; border-radius: 6px; background: #fff; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+  textarea { min-height: 120px; resize: vertical; }
+  .form-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .form-status { margin: 0; color: var(--green); font-weight: 600; }
+  @media (max-width: 860px) { .quote .wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
+
+  /* Footer */
+  .site-footer { background: var(--ink); color: #C5CEE4; padding: 56px 0 96px; font-size: .95rem; }
+  .site-footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  .site-footer h3 { color: #fff; font-size: 1rem; margin-bottom: 12px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .site-footer a { color: #C5CEE4; text-decoration: none; }
+  .site-footer a:hover { color: #fff; text-decoration: underline; }
+  .footer-logo { background: #fff; display: inline-block; padding: 10px 14px; border-radius: 6px; }
+  .footer-logo img { height: 26px; width: auto; }
+  .site-footer .legal { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.15); padding-top: 20px; margin-top: 8px; font-size: .875rem; }
+  @media (max-width: 860px) { .site-footer .wrap { grid-template-columns: 1fr 1fr; } }
+
+  /* Mobile action bar */
+  .action-bar { display: none; }
+  @media (max-width: 560px) {
+    .action-bar {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: #fff; border-top: 1px solid var(--line);
+    }
+    .action-bar .btn { justify-content: center; padding: .75em; }
+  }
+
+  .preview-flag { background: var(--ink); color: #DCE3F2; font-size: .85rem; text-align: center; padding: 6px 12px; }
+</style>
+</head>
+<body>
+
+<div class="preview-flag">Design preview for Pure Filtration LLC. Not the live site.</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Pure Filtration home"><img src="img/logo.png" alt="Pure Filtration" width="737" height="152"></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#products">Products</a>
+      <a href="#services">Services</a>
+      <a href="#industries">Industries</a>
+      <a href="#company">Company</a>
+      <a href="#downloads">Downloads</a>
+    </nav>
+    <a class="header-phone" href="tel:+16033439200">603-343-9200</a>
+    <a class="btn btn-quote" href="#quote">Request a quote</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Filter presses, plates and cloth, matched to your slurry.</h1>
+        <p class="lede">Pure Filtration designs filter presses and supplies plates, cloth, belts and OEM parts for mining, chemical and wastewater operations. Our team in Dover, New Hampshire brings 55 years of combined filtration experience to every job.</p>
+        <div class="hero-actions">
+          <a class="btn btn-quote" href="#quote">Request a quote</a>
+          <a class="btn btn-line" href="#products">See our products</a>
+        </div>
+        <div class="hero-meta">
+          <span><strong>Presses</strong> 470 mm to 1500 mm</span>
+          <span><strong>Plates</strong> 470 mm to 2.5 m</span>
+          <span><strong>Shipping</strong> worldwide</span>
+        </div>
+      </div>
+
+      <div class="stage" id="plate-stage">
+        <canvas tabindex="0" aria-label="3D model of a recessed chamber filter plate. Drag, or use the arrow keys, to turn it."></canvas>
+        <img class="stage-fallback" src="img/plates.jpg" alt="Filter plates in several sizes">
+        <div class="stage-caption">
+          <span><b>Recessed chamber plate</b>One of the plate styles we supply</span>
+          <span class="drag-hint">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4"/></svg>
+            Drag to turn
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="supply" aria-labelledby="supply-title">
+    <span id="products"></span><span id="services"></span><span id="industries"></span>
+    <div class="wrap">
+      <div class="supply-head">
+        <div>
+          <h2 id="supply-title">Everything a filter press needs</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="What we offer">
+          <button role="tab" id="tab-products" aria-controls="panel-products" aria-selected="true">Products</button>
+          <button role="tab" id="tab-services" aria-controls="panel-services" aria-selected="false" tabindex="-1">Services</button>
+          <button role="tab" id="tab-industries" aria-controls="panel-industries" aria-selected="false" tabindex="-1">Industries</button>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-products" aria-labelledby="tab-products">
+        <div class="product-grid">
+          <a class="product" href="#quote">
+            <figure><img src="img/press.png" alt="Pure Filtration sidebar filter press" loading="lazy"></figure>
+            <div class="body">
+              <h3>Filter presses</h3>
+              <p>Built around your slurry volume, cycle time, cloth life and floor space. Sidebar or overhead, with manual, pneumatic or fully automatic plate shifting.</p>
+              <span class="spec">470 mm to 1500 mm</span>
+            </div>
+          </a>
+          <a class="product" href="#quote">
+            <figure><img src="img/plates.jpg" alt="Filter plates in several sizes" loading="lazy"></figure>
+            <div class="body">
+              <h3>Filter plates</h3>
+              <p>Recessed chamber, membrane squeeze and plate-and-frame plates, plus repair of cracked or warped plates.</p>
+              <span class="spec">470 mm to 2.5 m</span>
+            </div>
+          </a>
+          <a class="product" href="#quote">
+            <figure><img src="img/cloth.jpg" alt="Filter cloths in three materials" loading="lazy"></figure>
+            <div class="body">
+              <h3>Filter cloth</h3>
+              <p>Cloth for any size press and almost any slurry, with welded or stitched rubber necks and latex edges where needed.</p>
+              <span class="spec">Center or corner feed</span>
+            </div>
+          </a>
+          <a class="product" href="#quote">
+            <figure class="photo"><img src="img/belts.jpg" alt="Spiral and woven filter belts" loading="lazy"></figure>
+            <div class="body">
+              <h3>Filter belts</h3>
+              <p>Spiral and woven belts in polyester, PPS, nylon and polypropylene. Direct replacements for Andritz, Ashbrook, Eimco, FLSmidth, Komline Sanderson and Phoenix.</p>
+              <span class="spec">Seamless, alligator or clipper seam</span>
+            </div>
+          </a>
+          <a class="product" href="#quote">
+            <figure><img src="img/parts.png" alt="Filter press parts kit" loading="lazy"></figure>
+            <div class="body">
+              <h3>Press parts</h3>
+              <p>Spare plates, plate shifters, hydraulic parts, cake carts and scrapers, O-rings and snap-fit feed collars.</p>
+              <span class="spec">OEM parts, competitive pricing</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-services" aria-labelledby="tab-services" hidden>
+        <ul class="service-list">
+          <li><h3>Fabric testing</h3><p>Full-size filter cloth testing on press units, so you know which cloth lasts before you order it.</p></li>
+          <li><h3>Filter plate design</h3><p>Standard or custom plates, designed for your press and the slurry it handles.</p></li>
+          <li><h3>OEM parts</h3><p>Replacement parts for most filter presses at competitive prices.</p></li>
+          <li><h3>Equipment review</h3><p>We review your existing press and show you where to improve cycle time, cake and cloth life.</p></li>
+          <li><h3>Pilot testing</h3><p>On-site testing of press operation before you commit to a full system.</p></li>
+          <li><h3>Plate repair</h3><p>Cracked, broken or warped plates are often repairable, which costs far less than replacing them.</p></li>
+        </ul>
+      </div>
+
+      <div role="tabpanel" id="panel-industries" aria-labelledby="tab-industries" hidden>
+        <div class="industry-grid">
+          <div class="industry feature"><h3>Mining</h3><p>Tailings, mineral concentrates, Merrill-Crowe, coal, aluminium and precious metals. Tough cloth and plates for harsh dewatering.</p></div>
+          <div class="industry"><h3>Chemical</h3><p>Chemical and industrial sludges.</p></div>
+          <div class="industry"><h3>Wastewater</h3><p>Municipal and industrial treatment plants.</p></div>
+          <div class="industry"><h3>Drinking water</h3><p>Water treatment and supply.</p></div>
+          <div class="industry"><h3>Food and beverage</h3><p>Food-contact compliant belts and cloth.</p></div>
+          <div class="industry"><h3>Sugar</h3><p>Sugar processing and refining.</p></div>
+          <div class="industry"><h3>Metal</h3><p>Metal finishing and processing.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="process-intro">
+        <h2 id="process-title">How a press project works</h2>
+        <p class="lede">No two filter presses are the same. We start from your slurry and your production goals, then design the press around them.</p>
+        <img src="img/press-large.png" alt="Large automatic filter press with plate shifter" loading="lazy">
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Tell us about your slurry</h3>
+          <p>Fill in the <a href="https://www.purefiltrationllc.com/_files/ugd/62e102_1a8ab8b5a0244120a1147ebaf4a67aa1.pdf">press questionnaire</a> with your volume, slurry type and available space. If you don't know which specs you need, we'll work them out with you.</p>
+        </li>
+        <li>
+          <h3>We test before you buy</h3>
+          <p>We run full-size cloth tests on press units and pilot tests at your site, so the design is based on your slurry rather than a guess.</p>
+        </li>
+        <li>
+          <h3>We design your press</h3>
+          <p>Press size, plate count, sidebar or overhead frame, automatic washers, drip trays, plate shifting and cake carts, chosen for your cycle time and cloth life.</p>
+        </li>
+        <li>
+          <h3>We keep it running</h3>
+          <p>OEM parts, plate repair and equipment reviews keep the press efficient for its whole life. We recommend keeping spare parts on hand, and we'll help you stock them.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="repair" aria-labelledby="repair-title">
+    <div class="wrap">
+      <div class="repair-copy">
+        <h2 id="repair-title">Cracked plate? Repair it before you replace it.</h2>
+        <p>A cracked, broken or warped plate won't seal, and your cake suffers. Most damaged plates can be repaired for far less than a new one. If yours can't, we'll supply a replacement that fits your press.</p>
+        <a class="btn" href="#quote">Ask about a plate repair</a>
+      </div>
+      <figure><img src="img/plate-detail.jpg" alt="Close-up of a filter plate feed port and drainage surface" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section class="founders" id="company" aria-labelledby="company-title">
+    <div class="wrap">
+      <div class="founders-head">
+        <h2 id="company-title">Founded by two people who know filtration</h2>
+        <p class="lede">Tim Miller and Peter Kristo started Pure Filtration in 2018 to give mining, chemical and industrial customers a real alternative for presses, plates and cloth, with the service the market was missing.</p>
+      </div>
+      <div class="founder-grid">
+        <article class="founder">
+          <img src="img/tim.jpg" alt="Tim Miller" loading="lazy" width="132" height="132">
+          <div>
+            <h3>Tim Miller</h3>
+            <p class="years">Co-founder, 28 years in filtration</p>
+            <p>Tim helped build one of the largest filtration companies in North America and has a loyal following of customers worldwide.</p>
+            <a href="mailto:tmiller@purefiltrationllc.com">Email Tim</a>
+          </div>
+        </article>
+        <article class="founder">
+          <img src="img/peter.jpg" alt="Peter Kristo" loading="lazy" width="132" height="132">
+          <div>
+            <h3>Peter Kristo</h3>
+            <p class="years">Co-founder, 27 years in filtration</p>
+            <p>Peter specializes in optimizing filter cloth and press operation, solving problems for customers around the world.</p>
+            <a href="mailto:pkristo@purefiltrationllc.com">Email Peter</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="downloads" id="downloads" aria-labelledby="downloads-title">
+    <div class="wrap">
+      <div>
+        <h2 id="downloads-title">Plate drawings and forms</h2>
+        <p class="lede">Download a drawing to check plate dimensions, or send us the press questionnaire to start a quote.</p>
+      </div>
+      <ul class="file-list">
+        <li><a class="questionnaire" href="https://www.purefiltrationllc.com/_files/ugd/62e102_1a8ab8b5a0244120a1147ebaf4a67aa1.pdf">Filter press questionnaire <span class="kind">PDF form</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_3d8aefce7667420eaaf1eb28e57e82b3.pdf">Recessed plate <span class="kind">PDF drawing</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_b238b0091dd94637bafcbdaa0afd49e3.pdf">Membrane and chamber plate <span class="kind">PDF drawing</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_40403311050047bd9b5749b289218521.pdf">Plate and frame <span class="kind">PDF drawing</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_f82afed6f13b440cac87b7b82c486a66.pdf">Top feed plate <span class="kind">PDF drawing</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_7a584e52691a4504b9f62bbe779bfd4b.pdf">Bottom feed plate <span class="kind">PDF drawing</span></a></li>
+        <li><a href="https://www.purefiltrationllc.com/_files/ugd/62e102_7e22ac7f1b4446f689ff03d78313ba48.pdf">CGR plate <span class="kind">PDF drawing</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="quote" id="quote" aria-labelledby="quote-title">
+    <div class="wrap">
+      <div>
+        <h2 id="quote-title">Request a quote</h2>
+        <p class="lede">Tell us what you need and we'll get back to you. For an urgent part, call us.</p>
+        <address class="contact-block">
+          <div><span>Phone</span><a href="tel:+16033439200">603-343-9200</a></div>
+          <div><span>Email</span><a href="mailto:info@purefiltrationllc.com">info@purefiltrationllc.com</a></div>
+          <div><span>Office</span>121 Broadway, Suite 201<br>Dover, NH 03820</div>
+        </address>
+      </div>
+      <form id="quote-form" novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f-need">What do you need?</label>
+          <select id="f-need" name="need">
+            <option>A new filter press</option>
+            <option>Filter plates</option>
+            <option>Filter cloth</option>
+            <option>Filter belts</option>
+            <option>Parts</option>
+            <option>Plate repair</option>
+            <option>Testing or equipment review</option>
+          </select>
+        </div>
+        <div class="field"><label for="f-industry">Industry</label>
+          <select id="f-industry" name="industry">
+            <option>Mining</option>
+            <option>Chemical</option>
+            <option>Wastewater</option>
+            <option>Drinking water</option>
+            <option>Food and beverage</option>
+            <option>Sugar</option>
+            <option>Metal</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field full"><label for="f-msg">Details</label><textarea id="f-msg" name="message" placeholder="Press make and size, plate count, slurry type, quantities"></textarea></div>
+        <div class="form-foot">
+          <button class="btn btn-quote" type="submit">Send request</button>
+          <p class="form-status" id="form-status" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <span class="footer-logo"><img src="img/logo.png" alt="Pure Filtration" width="737" height="152"></span>
+      <p>121 Broadway, Suite 201<br>Dover, NH 03820</p>
+    </div>
+    <div>
+      <h3>Products</h3>
+      <ul><li><a href="#products">Filter presses</a></li><li><a href="#products">Filter plates</a></li><li><a href="#products">Filter cloth</a></li><li><a href="#products">Filter belts</a></li><li><a href="#products">Parts</a></li></ul>
+    </div>
+    <div>
+      <h3>Company</h3>
+      <ul><li><a href="#company">About us</a></li><li><a href="#services">Services</a></li><li><a href="#industries">Industries</a></li><li><a href="#downloads">Downloads</a></li></ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul><li><a href="tel:+16033439200">603-343-9200</a></li><li><a href="mailto:info@purefiltrationllc.com">info@purefiltrationllc.com</a></li><li><a href="https://www.linkedin.com/company/pure-filtration-llc">LinkedIn</a></li><li><a href="https://www.facebook.com/PurefiltrationLLC/">Facebook</a></li></ul>
+    </div>
+    <p class="legal">© 2026 Pure Filtration LLC</p>
+  </div>
+</footer>
+
+<div class="action-bar">
+  <a class="btn btn-line" href="tel:+16033439200">Call</a>
+  <a class="btn btn-quote" href="#quote">Request a quote</a>
+</div>
+
+<script>
+  // Tabs (Products / Services / Industries), also driven by #products, #services, #industries links.
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    function fromHash() {
+      const tab = document.getElementById('tab-' + location.hash.slice(1));
+      if (tab) select(tab);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+
+    // Preview form: no backend yet.
+    document.getElementById('quote-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target;
+      const status = document.getElementById('form-status');
+      if (!f.name.value.trim() || !f.email.checkValidity() || !f.email.value) {
+        status.style.color = '#B42318';
+        status.textContent = 'Add your name and a valid email so we can reply.';
+        (f.name.value.trim() ? f.email : f.name).focus();
+        return;
+      }
+      status.style.color = '';
+      status.textContent = 'Request sent. (In this preview, nothing is actually sent.)';
+      f.reset();
+    });
+  })();
+</script>
+
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  const stage = document.getElementById('plate-stage');
+  const canvas = stage.querySelector('canvas');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (err) {
+    stage.classList.add('no-webgl');
+    throw err;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  camera.position.set(0, 0, 4.6);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a97b0, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(3, 4, 5);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xa9bcff, 0.8);
+  rim.position.set(-4, -1, -3);
+  scene.add(rim);
+
+  // ---- Recessed chamber filter plate, built from simple shapes ----
+  const S = 1.6;          // outer size
+  const T = 0.1;          // frame thickness
+  const TC = 0.04;        // chamber floor thickness (the recess)
+  const C = S / 2 - 0.15; // chamber half-size
+  const CH = 0.22;        // chamber corner chamfer
+
+  const pp = new THREE.MeshStandardMaterial({ color: 0xD9D4C3, roughness: 0.62, metalness: 0, envMapIntensity: 0.6 });
+  const ppDark = new THREE.MeshStandardMaterial({ color: 0xC9C3B0, roughness: 0.7, metalness: 0, envMapIntensity: 0.5 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x1d2230, roughness: 0.5, metalness: 0 });
+
+  function roundedRect(path, x, y, w, h, r) {
+    path.moveTo(x + r, y);
+    path.lineTo(x + w - r, y); path.quadraticCurveTo(x + w, y, x + w, y + r);
+    path.lineTo(x + w, y + h - r); path.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    path.lineTo(x + r, y + h); path.quadraticCurveTo(x, y + h, x, y + h - r);
+    path.lineTo(x, y + r); path.quadraticCurveTo(x, y, x + r, y);
+    return path;
+  }
+  function chamber(path) {
+    path.moveTo(-C + CH, -C); path.lineTo(C - CH, -C); path.lineTo(C, -C + CH);
+    path.lineTo(C, C - CH); path.lineTo(C - CH, C); path.lineTo(-C + CH, C);
+    path.lineTo(-C, C - CH); path.lineTo(-C, -C + CH); path.closePath();
+    return path;
+  }
+  function circle(r, x = 0, y = 0) {
+    const p = new THREE.Path(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p;
+  }
+  function extrude(shape, depth, bevel = 0.006) {
+    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 32 });
+    g.translate(0, 0, -depth / 2);
+    return g;
+  }
+
+  const plate = new THREE.Group();
+
+  // Sealing frame with the four corner ports
+  const frame = roundedRect(new THREE.Shape(), -S / 2, -S / 2, S, S, 0.05);
+  frame.holes.push(chamber(new THREE.Path()));
+  const P = S / 2 - 0.11;
+  [[P, P], [-P, P], [P, -P], [-P, -P]].forEach(([x, y]) => frame.holes.push(circle(0.045, x, y)));
+  plate.add(new THREE.Mesh(extrude(frame, T), pp));
+
+  // Recessed chamber floor with the center feed hole
+  const floor = chamber(new THREE.Shape());
+  floor.holes.push(circle(0.1));
+  plate.add(new THREE.Mesh(extrude(floor, TC, 0.003), ppDark));
+
+  // Raised feed boss around the center hole
+  const boss = new THREE.Shape(); boss.absarc(0, 0, 0.16, 0, Math.PI * 2, false);
+  boss.holes.push(circle(0.1));
+  plate.add(new THREE.Mesh(extrude(boss, T), pp));
+
+  // Snap-fit feed collar (dark ring) seated in the feed hole
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.014, 12, 48), rubber);
+  [-1, 1].forEach(s => { const c = collar.clone(); c.position.z = s * (T / 2 + 0.004); plate.add(c); });
+
+  // Drainage pips on both faces of the chamber
+  const pipGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.022, 10);
+  pipGeo.rotateX(Math.PI / 2);
+  const spots = [];
+  const step = 0.062;
+  for (let x = -C + 0.05; x <= C - 0.05; x += step) {
+    for (let y = -C + 0.05; y <= C - 0.05; y += step) {
+      if (Math.abs(x) + Math.abs(y) > 2 * C - CH - 0.06) continue; // outside chamfer
+      if (Math.hypot(x, y) < 0.22) continue;                         // around the boss
+      spots.push([x, y]);
+    }
+  }
+  const pips = new THREE.InstancedMesh(pipGeo, ppDark, spots.length * 2);
+  const m = new THREE.Matrix4();
+  spots.forEach(([x, y], i) => {
+    m.makeTranslation(x, y, TC / 2 + 0.011); pips.setMatrixAt(i * 2, m);
+    m.makeTranslation(x, y, -TC / 2 - 0.011); pips.setMatrixAt(i * 2 + 1, m);
+  });
+  plate.add(pips);
+
+  // Side handles that ride on the press side bars
+  const handle = roundedRect(new THREE.Shape(), -0.11, -0.065, 0.22, 0.13, 0.04);
+  handle.holes.push(roundedRect(new THREE.Path(), -0.06, -0.022, 0.12, 0.044, 0.02));
+  const handleGeo = extrude(handle, T * 0.8);
+  [-1, 1].forEach(s => {
+    const h = new THREE.Mesh(handleGeo, pp);
+    h.position.set(s * (S / 2 + 0.07), S / 2 - 0.2, 0);
+    plate.add(h);
+  });
+
+  plate.rotation.set(0.28, -0.6, 0);
+  scene.add(plate);
+
+  // ---- Interaction: drag to turn, arrow keys, gentle idle spin ----
+  let vx = 0, vy = 0, dragging = false, lastX = 0, lastY = 0, idleSince = 0;
+  const spin = reduceMotion ? 0 : 0.0035;
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    vy = dx * 0.008;
+    vx = e.pointerType === 'touch' ? 0 : dy * 0.008;
+    plate.rotation.y += vy;
+    plate.rotation.x = THREE.MathUtils.clamp(plate.rotation.x + vx, -1.2, 1.2);
+    request();
+  });
+  const end = () => { dragging = false; idleSince = performance.now(); };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('keydown', e => {
+    const k = { ArrowLeft: [0, -0.15], ArrowRight: [0, 0.15], ArrowUp: [-0.15, 0], ArrowDown: [0.15, 0] }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    plate.rotation.x = THREE.MathUtils.clamp(plate.rotation.x + k[0], -1.2, 1.2);
+    plate.rotation.y += k[1];
+    idleSince = performance.now();
+    request();
+  });
+
+  function resize() {
+    const { width, height } = stage.getBoundingClientRect();
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    // Keep the whole plate in frame on narrow or short stages
+    const base = width < 520 ? 5.4 : 4.6;
+    camera.position.z = width / height < 1 ? base / (width / height) * 0.92 : base;
+    camera.updateProjectionMatrix();
+    request();
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  let visible = true, raf = 0;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) request(); }).observe(stage);
+
+  function request() { if (!raf) raf = requestAnimationFrame(frameLoop); }
+  function frameLoop() {
+    raf = 0;
+    let moving = false;
+    if (!dragging) {
+      if (Math.abs(vy) > 0.0002 || Math.abs(vx) > 0.0002) {
+        plate.rotation.y += vy; plate.rotation.x = THREE.MathUtils.clamp(plate.rotation.x + vx, -1.2, 1.2);
+        vy *= 0.94; vx *= 0.94; moving = true;
+      } else if (spin && performance.now() - idleSince > 2500) {
+        plate.rotation.y += spin; moving = true;
+      }
+    }
+    renderer.render(scene, camera);
+    if (visible && (moving || dragging || spin)) request();
+  }
+  resize();
+</script>
+</body>
+</html>
