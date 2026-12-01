@@ -6,11 +6,6 @@
   NODE_VERSION = "20"
 
 [[redirects]]
-  from = "/nfl-target-share"
-  to = "/nfl-target-share.html"
-  status = 200
-
-[[redirects]]
   from = "/polywatch-top10"
   to = "/polywatch-top10-postmortem.html"
   status = 200
