@@ -153,7 +153,7 @@ async function main() {
 
   const output = {
     leagueId: LEAGUE_ID,
-    leagueName: 'Exeter Day Studs',
+    leagueName: 'EFL Fantasy Stats',
     fetchedAt: new Date().toISOString(),
     availableSeasons: Object.keys(allData).map(Number).sort(),
     errors,

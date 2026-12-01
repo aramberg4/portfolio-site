@@ -547,7 +547,7 @@ const FantasyFootball = () => {
         {/* Header */}
         <div className="text-center" style={{ marginBottom: '3rem' }}>
           <h1 className="font-bold text-white" style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-            Exeter Day Studs
+            EFL Fantasy Stats
           </h1>
           <div className="mx-auto" style={{ height: 4, width: '8rem', background: 'linear-gradient(90deg, #3b82f6, #4ade80)', marginBottom: '1rem' }}></div>
           <p style={{ color: '#9ca3af', fontSize: '1.125rem' }}>
