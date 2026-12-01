@@ -128,7 +128,7 @@ export default function LandingPage() {
                   <img
                     src={banner}
                     alt="Austin Ramberg"
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover object-[69%_50%] hover:scale-105 transition-transform duration-300"
                   />
                 </div>
               </div>
