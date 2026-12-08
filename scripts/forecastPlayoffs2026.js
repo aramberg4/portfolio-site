@@ -1,0 +1,498 @@
+#!/usr/bin/env node
+
+/**
+ * 2026 playoff round 1 forecast (weeks 14 + 15) for ESPN league 26867.
+ *
+ * Austin (1 seed) picks his round 1 opponent from seeds 2-4. This script pulls
+ * live ESPN data, builds each team's best projected lineup for weeks 14-17,
+ * Monte Carlo simulates the two-week totals and writes
+ * public/fantasy-playoff-forecast-2026.json for the Analytics tab.
+ *
+ * Usage: ESPN_S2=... ESPN_SWID={...} node scripts/forecastPlayoffs2026.js [seed]
+ */
+
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+
+const LEAGUE_ID = 26867;
+const SEASON = 2026;
+const HOST = 'lm-api-reads.fantasy.espn.com';
+const ESPN_S2 = process.env.ESPN_S2;
+const SWID = process.env.ESPN_SWID;
+
+const AUSTIN = 10;
+const OPPONENTS = [2, 6, 3]; // Alec (seed 2), Aidan (seed 3), Michael Eaton (seed 4)
+const TEAMS = [AUSTIN, ...OPPONENTS];
+const HISTORY_WEEKS = Array.from({ length: 13 }, (_, i) => i + 1);
+const ROUND1 = [14, 15];
+const ROUND2 = [16, 17];
+const ALL_WEEKS = Array.from({ length: 17 }, (_, i) => i + 1);
+
+const SIMS = 20000;
+const SEED = Number(process.argv[2]) || 2026;
+const TIEBREAK_GAP = 0.03;
+
+// Model knobs (agreed in the planning session)
+const W_SEASON = 0.6;
+const W_LAST4 = 0.4;
+const W_ESPN = 0.5; // offense: half ESPN projection, half form x matchup
+const MATCHUP_SHRINK = 0.5; // pull defense-vs-position multiplier halfway to 1.0
+const BIAS_SHRINK = 0.5; // apply half of each team's season actual-minus-projected
+const MIN_CV = 0.4; // offensive player SD floor as a share of his mean
+const PLAY_PROB = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0, SUSPENSION: 0 };
+
+const OFFENSE_POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE' };
+const SLOT_NAMES = {
+  0: 'QB', 2: 'RB', 3: 'RB/WR', 4: 'WR', 5: 'WR/TE', 6: 'TE', 7: 'OP', 8: 'DT', 9: 'DE', 10: 'LB',
+  11: 'DL', 12: 'CB', 13: 'S', 14: 'DB', 15: 'DP', 16: 'D/ST', 17: 'K', 18: 'P', 19: 'HC', 23: 'FLEX',
+};
+// Fill single-position slots before combo/flex slots
+const SLOT_ORDER = [0, 2, 4, 6, 8, 9, 10, 12, 13, 16, 17, 18, 19, 5, 3, 11, 14, 23, 7, 15];
+
+if (!ESPN_S2 || !SWID) {
+  console.error('Set ESPN_S2 and ESPN_SWID env vars (league cookies).');
+  process.exit(1);
+}
+
+// ---------- HTTP ----------
+
+function get(apiPath, filter) {
+  return new Promise((resolve, reject) => {
+    const headers = { Accept: 'application/json', Cookie: `espn_s2=${ESPN_S2}; SWID=${SWID}` };
+    if (filter) headers['X-Fantasy-Filter'] = JSON.stringify(filter);
+    const req = https.request({ hostname: HOST, path: apiPath, method: 'GET', headers }, (res) => {
+      let data = '';
+      res.on('data', (c) => (data += c));
+      res.on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} for ${apiPath}`));
+        try { resolve(JSON.parse(data)); } catch (e) { reject(new Error(`Bad JSON for ${apiPath}: ${e.message}`)); }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(30000, () => { req.destroy(); reject(new Error(`Timeout ${apiPath}`)); });
+    req.end();
+  });
+}
+
+const leaguePath = (q) => `/apis/v3/games/ffl/seasons/${SEASON}/segments/0/leagues/${LEAGUE_ID}?${q}`;
+
+// ---------- Stats helpers ----------
+
+const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+const sd = (a) => {
+  if (a.length < 2) return 0;
+  const m = mean(a);
+  return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1));
+};
+const round1 = (x) => Math.round(x * 10) / 10;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function normalSampler(rand) {
+  return () => {
+    let u = 0;
+    while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  };
+}
+
+// ---------- Main ----------
+
+async function main() {
+  console.log('Fetching league, rosters and pro schedules...');
+  const league = await get(leaguePath('view=mRoster&view=mTeam&view=mSettings&scoringPeriodId=14'));
+  const pro = await get(`/apis/v3/games/ffl/seasons/${SEASON}?view=proTeamSchedules_wl`);
+
+  const slotCounts = Object.fromEntries(
+    Object.entries(league.settings.rosterSettings.lineupSlotCounts)
+      .map(([k, v]) => [Number(k), v])
+      .filter(([k, v]) => v > 0 && k !== 20 && k !== 21)
+  );
+
+  // Pro teams: abbrev, bye, opponent per week
+  const proTeams = {};
+  for (const t of pro.settings.proTeams) {
+    const opp = {};
+    for (const [wk, games] of Object.entries(t.proGamesByScoringPeriod || {})) {
+      const g = games[0];
+      opp[Number(wk)] = g.homeProTeamId === t.id ? g.awayProTeamId : g.homeProTeamId;
+    }
+    proTeams[t.id] = { abbrev: t.abbrev, bye: t.byeWeek, opp };
+  }
+  const abbrev = (id) => (proTeams[id] ? proTeams[id].abbrev : 'FA');
+
+  const members = Object.fromEntries((league.members || []).map((m) => [m.id, `${m.firstName} ${m.lastName}`.trim()]));
+  const teams = {};
+  for (const t of league.teams) {
+    if (!TEAMS.includes(t.id)) continue;
+    teams[t.id] = {
+      id: t.id,
+      name: (t.name || `${t.location} ${t.nickname}`).trim(),
+      owner: members[(t.owners || [])[0]] || `Team ${t.id}`,
+      seed: t.playoffSeed,
+      record: `${t.record.overall.wins}-${t.record.overall.losses}`,
+      pointsFor: round1(t.record.overall.pointsFor),
+      roster: t.roster.entries.map((e) => {
+        const p = e.playerPoolEntry.player;
+        return {
+          id: p.id,
+          name: p.fullName,
+          posId: p.defaultPositionId,
+          proTeamId: p.proTeamId,
+          eligible: p.eligibleSlots,
+          injuryStatus: p.injuryStatus || e.injuryStatus || 'ACTIVE',
+          onIR: e.lineupSlotId === 21,
+        };
+      }),
+    };
+  }
+  const rosterIds = Object.values(teams).flatMap((t) => t.roster.map((p) => p.id));
+
+  // Weekly player stats: offense pool (for defense-vs-position) + all rostered players
+  const weekly = {}; // playerId -> { actual: {wk: pts}, proj: {wk: pts}, actualTeam: {wk: proTeamId} }
+  const record = (pl, wk) => {
+    const p = pl.player;
+    const w = (weekly[p.id] = weekly[p.id] || { posId: p.defaultPositionId, proTeamId: p.proTeamId, actual: {}, proj: {}, actualTeam: {} });
+    for (const s of p.stats || []) {
+      if (s.scoringPeriodId !== wk || s.seasonId !== SEASON || s.statSplitTypeId !== 1) continue;
+      if (s.statSourceId === 0) { w.actual[wk] = s.appliedTotal; if (s.proTeamId) w.actualTeam[wk] = s.proTeamId; }
+      if (s.statSourceId === 1) w.proj[wk] = s.appliedTotal;
+    }
+  };
+  for (const wk of ALL_WEEKS) {
+    process.stdout.write(`  stats week ${wk}\r`);
+    if (wk <= 13) {
+      const pool = await get(leaguePath(`view=kona_player_info&scoringPeriodId=${wk}`), {
+        players: { filterSlotIds: { value: [0, 2, 4, 6] }, filterStatsForSplitTypeIds: { value: [1] }, limit: 1200, sortPercOwned: { sortPriority: 1, sortAsc: false } },
+      });
+      pool.players.forEach((pl) => record(pl, wk));
+    }
+    const mine = await get(leaguePath(`view=kona_player_info&scoringPeriodId=${wk}`), {
+      players: { filterIds: { value: rosterIds }, filterStatsForSplitTypeIds: { value: [1] } },
+    });
+    mine.players.forEach((pl) => record(pl, wk));
+  }
+  console.log('');
+
+  // Team history from box scores: weekly totals + starters actual vs projected
+  const history = Object.fromEntries(TEAMS.map((id) => [id, { scores: [], bias: [], defActual: [] }]));
+  for (const wk of HISTORY_WEEKS) {
+    process.stdout.write(`  box scores week ${wk}\r`);
+    const box = await get(leaguePath(`view=mMatchupScore&view=mBoxscore&scoringPeriodId=${wk}`));
+    for (const m of box.schedule.filter((x) => x.matchupPeriodId === wk)) {
+      for (const side of [m.home, m.away]) {
+        if (!side || !history[side.teamId]) continue;
+        const h = history[side.teamId];
+        const entries = (side.rosterForCurrentScoringPeriod || { entries: [] }).entries.filter((e) => e.lineupSlotId !== 20 && e.lineupSlotId !== 21);
+        let actual = 0, projected = 0, def = 0;
+        for (const e of entries) {
+          const p = e.playerPoolEntry.player;
+          const a = e.playerPoolEntry.appliedStatTotal || 0;
+          const pr = (p.stats || []).find((s) => s.statSourceId === 1 && s.scoringPeriodId === wk);
+          actual += a;
+          projected += pr ? pr.appliedTotal : 0;
+          if (!OFFENSE_POS[p.defaultPositionId]) def += a;
+        }
+        h.scores[wk - 1] = round1(side.totalPoints);
+        h.bias.push(actual - projected);
+        h.defActual.push(def);
+      }
+    }
+  }
+  console.log('');
+
+  // ---------- Defense vs position ----------
+  const allowed = {}; // defTeam -> pos -> {wk: pts}
+  for (const w of Object.values(weekly)) {
+    const pos = OFFENSE_POS[w.posId];
+    if (!pos) continue;
+    for (const [wkStr, pts] of Object.entries(w.actual)) {
+      const wk = Number(wkStr);
+      if (wk > 13) continue;
+      const team = w.actualTeam[wk] || w.proTeamId;
+      const def = proTeams[team] && proTeams[team].opp[wk];
+      if (!def) continue;
+      allowed[def] = allowed[def] || {};
+      allowed[def][pos] = allowed[def][pos] || {};
+      allowed[def][pos][wk] = (allowed[def][pos][wk] || 0) + pts;
+    }
+  }
+  const dvp = {}; // pos -> defTeam -> { avg, rank, mult }
+  for (const pos of Object.values(OFFENSE_POS)) {
+    const rows = Object.keys(proTeams).filter((id) => Number(id) > 0 && allowed[id] && allowed[id][pos]).map((id) => {
+      const wks = Object.values(allowed[id][pos]);
+      return { id: Number(id), avg: mean(wks) };
+    });
+    const leagueAvg = mean(rows.map((r) => r.avg));
+    rows.sort((a, b) => a.avg - b.avg); // rank 1 = stingiest, 32 = most generous
+    dvp[pos] = {};
+    rows.forEach((r, i) => {
+      dvp[pos][r.id] = { avg: round1(r.avg), rank: i + 1, mult: 1 + MATCHUP_SHRINK * (r.avg / leagueAvg - 1) };
+    });
+  }
+
+  // ---------- Player projections per week ----------
+  function playerWeek(p, wk) {
+    const w = weekly[p.id] || { actual: {}, proj: {} };
+    const pro = proTeams[p.proTeamId];
+    const onBye = !pro || pro.bye === wk || !pro.opp[wk];
+    const espn = w.proj[wk] || 0;
+    const status = p.injuryStatus;
+    let playProb = status in PLAY_PROB ? PLAY_PROB[status] : 1;
+    if (wk > 14) {
+      // Status is for this week; later weeks lean on ESPN's own projection
+      if (espn <= 0) playProb = 0;
+      else if (playProb === 0) playProb = 0.5;
+      else if (playProb < 1) playProb = 0.9;
+    }
+    if (p.onIR && espn <= 0) playProb = 0;
+    if (onBye) playProb = 0;
+
+    const games = Object.entries(w.actual).filter(([k]) => Number(k) <= 13).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v);
+    const pos = OFFENSE_POS[p.posId];
+    const oppId = pro && pro.opp[wk];
+    let mu, sigma, matchup = null, seasonPPG = null, last4PPG = null;
+
+    if (pos) {
+      seasonPPG = mean(games);
+      last4PPG = mean(games.slice(-4));
+      matchup = oppId && dvp[pos][oppId] ? dvp[pos][oppId] : { rank: null, mult: 1, avg: null };
+      if (games.length >= 2) {
+        const form = W_SEASON * seasonPPG + W_LAST4 * last4PPG;
+        mu = W_ESPN * espn + (1 - W_ESPN) * form * matchup.mult;
+      } else {
+        mu = espn * matchup.mult;
+      }
+      sigma = Math.max(sd(games), MIN_CV * mu);
+    } else {
+      mu = espn; // light treatment: ESPN projection only; variance handled at team level
+      sigma = 0;
+    }
+    return {
+      id: p.id, name: p.name, pos: pos || 'IDP/K/DST', offense: !!pos, proTeam: abbrev(p.proTeamId),
+      opp: onBye ? 'BYE' : abbrev(oppId), onBye, status, playProb,
+      espn: round1(espn), mu: Math.max(0, mu), sigma,
+      seasonPPG: seasonPPG === null ? null : round1(seasonPPG),
+      last4PPG: last4PPG === null ? null : round1(last4PPG),
+      dvpRank: matchup && !onBye ? matchup.rank : null,
+      mult: matchup && !onBye ? Math.round(matchup.mult * 100) / 100 : null,
+      eligible: p.eligible,
+    };
+  }
+
+  // Best lineup on expected value; each starter gets the best unused bench backup for his slot
+  function buildLineup(team, wk) {
+    const players = team.roster.map((p) => playerWeek(p, wk));
+    const ev = (x) => x.mu * x.playProb;
+    const used = new Set();
+    const starters = [];
+    for (const slot of SLOT_ORDER) {
+      for (let n = 0; n < (slotCounts[slot] || 0); n++) {
+        const pick = players.filter((x) => !used.has(x.id) && x.eligible.includes(slot)).sort((a, b) => ev(b) - ev(a))[0];
+        if (!pick) { starters.push({ slot, slotName: SLOT_NAMES[slot], empty: true }); continue; }
+        used.add(pick.id);
+        starters.push({ ...pick, slot, slotName: SLOT_NAMES[slot] });
+      }
+    }
+    const backupsUsed = new Set();
+    for (const s of starters) {
+      if (s.empty || s.playProb >= 1) continue;
+      const b = players.filter((x) => !used.has(x.id) && !backupsUsed.has(x.id) && x.eligible.includes(s.slot) && x.playProb >= 1)
+        .sort((a, c) => c.mu - a.mu)[0];
+      if (b) { backupsUsed.add(b.id); s.backup = { name: b.name, mu: b.mu, sigma: b.sigma, offense: b.offense }; }
+    }
+    const h = history[team.id];
+    const off = starters.filter((s) => !s.empty && s.offense);
+    const def = starters.filter((s) => !s.empty && !s.offense);
+    const expected = (s) => s.mu * s.playProb + (s.backup ? s.backup.mu * (1 - s.playProb) : 0);
+    return {
+      week: wk,
+      starters,
+      offenseMu: off.reduce((a, s) => a + expected(s), 0),
+      defenseMu: def.reduce((a, s) => a + expected(s), 0),
+      defenseSigma: sd(h.defActual),
+      bias: BIAS_SHRINK * mean(h.bias),
+      bench: players.filter((x) => !used.has(x.id)),
+    };
+  }
+
+  const lineups = {};
+  for (const id of TEAMS) lineups[id] = Object.fromEntries([...ROUND1, ...ROUND2].map((wk) => [wk, buildLineup(teams[id], wk)]));
+
+  // ---------- Monte Carlo ----------
+  const rand = mulberry32(SEED);
+  const z = normalSampler(rand);
+  function drawWeek(lu) {
+    let total = lu.bias;
+    for (const s of lu.starters) {
+      if (s.empty || !s.offense) continue;
+      const plays = s.playProb >= 1 || rand() < s.playProb;
+      if (plays) total += Math.max(0, s.mu + s.sigma * z());
+      else if (s.backup) total += Math.max(0, s.backup.mu + (s.backup.sigma || 0) * z());
+    }
+    // Defenders/K/DST/P/HC as one unit: ESPN mean, team's season spread
+    total += lu.defenseMu + lu.defenseSigma * z();
+    return total;
+  }
+  function simulate(weeks) {
+    const out = Object.fromEntries(TEAMS.map((id) => [id, new Float64Array(SIMS)]));
+    for (let i = 0; i < SIMS; i++) for (const id of TEAMS) out[id][i] = weeks.reduce((a, wk) => a + drawWeek(lineups[id][wk]), 0);
+    return out;
+  }
+  const pBeat = (a, b) => {
+    let w = 0;
+    for (let i = 0; i < SIMS; i++) w += a[i] > b[i] ? 1 : a[i] === b[i] ? 0.5 : 0;
+    return w / SIMS;
+  };
+  const pct = (arr, q) => { const s = Array.from(arr).sort((a, b) => a - b); return s[Math.floor(q * (s.length - 1))]; };
+
+  console.log(`Simulating ${SIMS} runs (seed ${SEED})...`);
+  const r1 = simulate(ROUND1);
+  const r2 = simulate(ROUND2);
+
+  const allVals = TEAMS.flatMap((id) => Array.from(r1[id]));
+  const BIN = 10;
+  const lo = Math.floor(Math.min(...allVals) / BIN) * BIN;
+  const hi = Math.ceil(Math.max(...allVals) / BIN) * BIN;
+  const binEdges = [];
+  for (let x = lo; x < hi; x += BIN) binEdges.push(x);
+  const histogram = (arr) => {
+    const c = new Array(binEdges.length).fill(0);
+    for (const v of arr) c[Math.min(binEdges.length - 1, Math.floor((v - lo) / BIN))]++;
+    return c.map((n) => Math.round((n / SIMS) * 10000) / 100);
+  };
+
+  const opponents = OPPONENTS.map((id) => {
+    const others = OPPONENTS.filter((x) => x !== id);
+    const pA = pBeat(r1[others[0]], r1[others[1]]);
+    const r2Win = pA * pBeat(r2[AUSTIN], r2[others[0]]) + (1 - pA) * pBeat(r2[AUSTIN], r2[others[1]]);
+    return {
+      teamId: id,
+      winProb: pBeat(r1[AUSTIN], r1[id]),
+      otherSemi: { teamA: others[0], teamB: others[1], pTeamAWins: pA },
+      round2WinProbIfAdvance: r2Win,
+    };
+  }).sort((a, b) => b.winProb - a.winProb);
+  opponents.forEach((o) => { o.titleProb = o.winProb * o.round2WinProbIfAdvance; });
+
+  const tiebreakUsed = opponents[0].winProb - opponents[1].winProb < TIEBREAK_GAP;
+  const pick = tiebreakUsed ? [...opponents.slice(0, 2)].sort((a, b) => b.titleProb - a.titleProb)[0] : opponents[0];
+
+  // ---------- Key factors ----------
+  function keyFactors(id) {
+    const t = teams[id];
+    const factors = { byes: [], injuries: [], hot: [], bestMatchups: [], worstMatchups: [] };
+    for (const wk of ROUND1) {
+      const lu = lineups[id][wk];
+      for (const p of t.roster) {
+        const pw = playerWeek(p, wk);
+        if (pw.onBye && pw.offense && (pw.seasonPPG || 0) >= 8) factors.byes.push(`${p.name} (wk ${wk}, ${pw.seasonPPG} PPG)`);
+      }
+      for (const s of lu.starters.filter((x) => !x.empty && x.offense && x.dvpRank)) {
+        const row = { week: wk, name: s.name, opp: s.opp, pos: s.pos, rank: s.dvpRank, mult: s.mult, mu: round1(s.mu) };
+        if (s.dvpRank >= 25) factors.bestMatchups.push(row);
+        if (s.dvpRank <= 8) factors.worstMatchups.push(row);
+      }
+    }
+    for (const p of t.roster) {
+      const pw = playerWeek(p, 14);
+      if (pw.offense && p.injuryStatus && !['ACTIVE', 'NORMAL'].includes(p.injuryStatus) && (pw.seasonPPG || 0) >= 6) {
+        factors.injuries.push(`${p.name}: ${p.injuryStatus.replace('_', ' ').toLowerCase()} (${pw.seasonPPG} PPG)`);
+      }
+      if (pw.offense && pw.last4PPG !== null && pw.seasonPPG !== null && pw.last4PPG - pw.seasonPPG >= 3 && pw.last4PPG >= 10) {
+        factors.hot.push({ name: p.name, last4PPG: pw.last4PPG, seasonPPG: pw.seasonPPG });
+      }
+    }
+    factors.hot.sort((a, b) => (b.last4PPG - b.seasonPPG) - (a.last4PPG - a.seasonPPG));
+    factors.bestMatchups.sort((a, b) => b.rank - a.rank);
+    factors.worstMatchups.sort((a, b) => a.rank - b.rank);
+    return factors;
+  }
+
+  const slimLineup = (lu) => ({
+    week: lu.week,
+    offense: round1(lu.offenseMu),
+    defense: round1(lu.defenseMu),
+    bias: round1(lu.bias),
+    total: round1(lu.offenseMu + lu.defenseMu + lu.bias),
+    starters: lu.starters.filter((s) => !s.empty).map((s) => ({
+      slot: s.slotName, name: s.name, pos: s.pos, proTeam: s.proTeam, opp: s.opp, status: s.status,
+      playProb: s.playProb, espn: s.espn, expected: round1(s.mu * s.playProb + (s.backup ? s.backup.mu * (1 - s.playProb) : 0)),
+      dvpRank: s.dvpRank, mult: s.mult, seasonPPG: s.seasonPPG, last4PPG: s.last4PPG, backup: s.backup ? s.backup.name : null,
+    })),
+    emptySlots: lu.starters.filter((s) => s.empty).map((s) => s.slotName),
+  });
+
+  const output = {
+    generatedAt: new Date().toISOString(),
+    season: SEASON,
+    round: { name: 'Round 1', weeks: ROUND1 },
+    sims: SIMS,
+    seed: SEED,
+    assumptions: [
+      'Objective: maximize the chance Austin wins round 1 (weeks 14 + 15 combined).',
+      'Weeks 16-17 are only a tiebreaker, used if the top two win chances are within 3 points.',
+      'Every team starts its best projected lineup from its current roster. Rosters are held fixed through week 15.',
+      'Offense: half ESPN projection, half recent form (60% season PPG, 40% last-4 PPG) times a matchup multiplier.',
+      'Matchup multiplier: fantasy points the opposing defense allowed to that position in weeks 1-13, pulled halfway toward league average.',
+      'Defenders, K, D/ST, P and HC: ESPN projection only, with the team\'s season spread on those slots.',
+      'Byes score 0. OUT/IR = 0. Doubtful plays 25% of the time, questionable 70%; a benched starter is replaced by the best healthy backup.',
+      'Each team gets half of its season average of actual minus ESPN-projected points.',
+    ],
+    dvpRankNote: 'Defense rank 1 = allows the fewest fantasy points to the position, 32 = allows the most.',
+    recommendation: {
+      teamId: pick.teamId,
+      owner: teams[pick.teamId].owner,
+      winProb: pick.winProb,
+      tiebreakUsed,
+    },
+    opponents: opponents.map((o) => ({
+      ...o,
+      owner: teams[o.teamId].owner,
+      otherSemi: { ...o.otherSemi, teamAOwner: teams[o.otherSemi.teamA].owner, teamBOwner: teams[o.otherSemi.teamB].owner },
+    })),
+    distribution: { binWidth: BIN, binStarts: binEdges },
+    teams: TEAMS.map((id) => ({
+      teamId: id,
+      owner: teams[id].owner,
+      name: teams[id].name,
+      seed: teams[id].seed,
+      record: teams[id].record,
+      pointsFor: teams[id].pointsFor,
+      weeklyScores: history[id].scores,
+      seasonBiasPerWeek: round1(mean(history[id].bias)),
+      defenseSpread: round1(sd(history[id].defActual)),
+      round1: {
+        mean: round1(mean(Array.from(r1[id]))),
+        p10: round1(pct(r1[id], 0.1)), p25: round1(pct(r1[id], 0.25)), p50: round1(pct(r1[id], 0.5)),
+        p75: round1(pct(r1[id], 0.75)), p90: round1(pct(r1[id], 0.9)),
+        histogram: histogram(r1[id]),
+      },
+      round2Mean: round1(mean(Array.from(r2[id]))),
+      lineups: ROUND1.map((wk) => slimLineup(lineups[id][wk])),
+      keyFactors: keyFactors(id),
+    })),
+  };
+
+  const outPath = path.join(__dirname, '..', 'public', 'fantasy-playoff-forecast-2026.json');
+  fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
+
+  console.log('\nRound 1 (weeks 14+15)');
+  for (const t of output.teams) console.log(`  ${t.owner.padEnd(16)} mean ${t.round1.mean}  p10-p90 ${t.round1.p10}-${t.round1.p90}`);
+  console.log('Austin win chance by opponent:');
+  for (const o of output.opponents) console.log(`  vs ${o.owner.padEnd(16)} ${(o.winProb * 100).toFixed(1)}%   title path ${(o.titleProb * 100).toFixed(1)}%`);
+  console.log(`Pick: ${output.recommendation.owner}${tiebreakUsed ? ' (tiebreaker used)' : ''}`);
+  console.log(`Wrote ${outPath}`);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

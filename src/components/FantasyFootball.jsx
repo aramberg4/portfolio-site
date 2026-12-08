@@ -15,6 +15,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import PlayoffForecast2026 from './PlayoffForecast2026';
 
 ChartJS.register(
   CategoryScale, LinearScale, BarController, BarElement, LineController, LineElement,
@@ -1010,8 +1011,11 @@ const FantasyFootball = () => {
         )}
 
         {/* Analytics Tab */}
-        {activeTab === 'analytics' && ringsBySlot && (
+        {activeTab === 'analytics' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <PlayoffForecast2026 />
+
+            {ringsBySlot && (<>
             <div className="rounded-xl" style={{ backgroundColor: '#1f2937', border: '1px solid #374151', padding: '1.5rem', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
               <h3 className="font-bold text-white text-center" style={{ fontSize: '1.125rem', marginBottom: '0.25rem' }}>
                 Rings by Draft Slot
@@ -1039,6 +1043,7 @@ const FantasyFootball = () => {
                 </p>
               )}
             </div>
+            </>)}
           </div>
         )}
 
