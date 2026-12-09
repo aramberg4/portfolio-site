@@ -105,7 +105,7 @@ export default function PlayoffForecast2026() {
     const lu = (t, wk) => t.lineups.find((l) => l.week === wk);
     const mk = (label, wk, key, color, stack) => ({
       label, stack, backgroundColor: color, borderRadius: 4,
-      data: f.teams.map((t) => lu(t, wk)[key] + (key === 'offense' ? lu(t, wk).bias : 0)),
+      data: f.teams.map((t) => lu(t, wk)[key]),
     });
     return {
       data: {
@@ -194,7 +194,7 @@ export default function PlayoffForecast2026() {
 
       {/* Week-by-week projections */}
       <div className="rounded-xl" style={CARD}>
-        <SectionTitle title="Projected Points by Week" subtitle="Best projected lineup, split into offense and IDP / K / D/ST · Offense includes each team's season over- or under-performance vs ESPN" />
+        <SectionTitle title="Projected Points by Week" subtitle="Best projected lineup, split into offense and IDP / K / D/ST" />
         <div style={{ height: 320 }}>
           <Bar data={weekChart.data} options={weekChart.options} />
         </div>
