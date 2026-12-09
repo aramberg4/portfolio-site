@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:09:37.135Z",
+  "generatedAt": "2026-12-09T16:24:38.212Z",
   "season": 2026,
   "round": {
     "name": "Round 1",
@@ -17,64 +17,66 @@
     "Offense: half ESPN projection, half recent form (60% season PPG, 40% last-4 PPG) times a matchup multiplier.",
     "Matchup multiplier: fantasy points the opposing defense allowed to that position in weeks 1-13, pulled halfway toward league average.",
     "Defenders, K, D/ST, P and HC: ESPN projection only, with the team's season spread on those slots.",
-    "Byes score 0. OUT/IR = 0. Doubtful plays 25% of the time, questionable 70%; a benched starter is replaced by the best healthy backup.",
-    "Each team's spread is scaled to how far its actual scores missed ESPN's projections this season, pulled halfway toward the league-wide figure.",
+    "Byes score 0. Week 14: OUT/IR = 0, doubtful plays 25% of the time, questionable 70%. Later weeks: injured players are 90% once ESPN's expected return date has passed, 0 before it; out-for-season = 0.",
+    "A starter who sits is replaced by the best bench backup for his slot, who may himself be questionable.",
+    "Each team's performance noise is scaled to how far its actual scores missed ESPN's projections this season, pulled halfway toward the league-wide figure. Injury risk widens the range on top of that.",
     "No adjustment for teams beating or missing their projections on average: over 13 weeks that difference is within normal noise."
   ],
   "dvpRankNote": "Defense rank 1 = allows the fewest fantasy points to the position, 32 = allows the most.",
   "recommendation": {
-    "teamId": 2,
-    "owner": "Alec Greaney",
-    "winProb": 0.72145,
+    "teamId": 3,
+    "owner": "Michael Eaton",
+    "winProb": 0.7067,
     "tiebreakUsed": true
   },
   "opponents": [
     {
       "teamId": 3,
-      "winProb": 0.74745,
+      "winProb": 0.7067,
       "otherSemi": {
         "teamA": 2,
         "teamB": 6,
-        "pTeamAWins": 0.4499,
+        "pTeamAWins": 0.5704,
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Aidan O'Brien"
       },
-      "round2WinProbIfAdvance": 0.6230440800000001,
-      "titleProb": 0.46569429759600006,
+      "round2WinProbIfAdvance": 0.5842118000000001,
+      "titleProb": 0.41286247906000006,
       "owner": "Michael Eaton"
     },
     {
-      "teamId": 2,
-      "winProb": 0.72145,
-      "otherSemi": {
-        "teamA": 6,
-        "teamB": 3,
-        "pTeamAWins": 0.59635,
-        "teamAOwner": "Aidan O'Brien",
-        "teamBOwner": "Michael Eaton"
-      },
-      "round2WinProbIfAdvance": 0.67215813,
-      "titleProb": 0.48492848288850005,
-      "owner": "Alec Greaney"
-    },
-    {
       "teamId": 6,
-      "winProb": 0.6873,
+      "winProb": 0.693,
       "otherSemi": {
         "teamA": 2,
         "teamB": 3,
-        "pTeamAWins": 0.54905,
+        "pTeamAWins": 0.59815,
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Michael Eaton"
       },
-      "round2WinProbIfAdvance": 0.6533611500000001,
-      "titleProb": 0.44905511839500006,
+      "round2WinProbIfAdvance": 0.58228598,
+      "titleProb": 0.40352418413999996,
       "owner": "Aidan O'Brien"
+    },
+    {
+      "teamId": 2,
+      "winProb": 0.622,
+      "otherSemi": {
+        "teamA": 6,
+        "teamB": 3,
+        "pTeamAWins": 0.54005,
+        "teamAOwner": "Aidan O'Brien",
+        "teamBOwner": "Michael Eaton"
+      },
+      "round2WinProbIfAdvance": 0.6809126725,
+      "titleProb": 0.423527682295,
+      "owner": "Alec Greaney"
     }
   ],
   "distribution": {
     "binWidth": 10,
     "binStarts": [
+      240,
       250,
       260,
       270,
@@ -115,7 +117,9 @@
       620,
       630,
       640,
-      650
+      650,
+      660,
+      670
     ]
   },
   "teams": [
@@ -144,66 +148,69 @@
       "seasonMissAvg": 5.6,
       "projectionMissSD": 35.4,
       "spreadTarget": 32.3,
-      "modelSpreadWk14": 27.7,
+      "modelSpreadWk14": 27.9,
       "defenseSpread": 15.2,
       "round1": {
-        "mean": 481.9,
-        "p10": 422.6,
-        "p25": 450.9,
-        "p50": 482,
-        "p75": 512.3,
-        "p90": 540.2,
+        "mean": 485.3,
+        "p10": 426.4,
+        "p25": 454.1,
+        "p50": 485.2,
+        "p75": 515.7,
+        "p90": 544.2,
         "histogram": [
           0,
           0,
           0,
           0,
-          0.01,
+          0,
+          0,
           0,
           0.01,
-          0.01,
+          0.02,
           0.04,
-          0.08,
-          0.19,
-          0.42,
-          0.55,
+          0.09,
+          0.14,
+          0.23,
+          0.45,
           0.9,
-          1.46,
-          2.05,
-          3.35,
-          3.95,
-          5.02,
-          6.39,
-          7.01,
-          8.04,
-          8.74,
-          9,
-          8.3,
+          1.19,
+          1.82,
+          2.81,
+          3.71,
+          4.71,
+          6.01,
+          7.11,
+          7.74,
+          8.48,
+          8.66,
+          8.81,
           7.9,
-          6.56,
-          5.46,
-          4.5,
-          3.28,
-          2.31,
-          1.76,
-          1.22,
-          0.65,
-          0.36,
-          0.25,
-          0.19,
-          0.04,
-          0.06,
+          6.9,
+          5.9,
+          4.7,
+          3.73,
+          2.74,
+          1.92,
+          1.2,
+          0.85,
+          0.56,
+          0.4,
+          0.13,
+          0.11,
+          0.05,
+          0.03,
+          0.01,
           0.01,
           0.01
         ]
       },
-      "round2Mean": 487.9,
+      "round2Mean": 493.9,
       "lineups": [
         {
           "week": 14,
-          "offense": 122,
+          "offense": 124.5,
           "defense": 115.8,
-          "total": 237.7,
+          "total": 240.2,
           "starters": [
             {
               "slot": "RB",
@@ -262,12 +269,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.7,
               "espn": 10.7,
-              "expected": 8.3,
+              "expected": 10.8,
               "dvpRank": 1,
               "mult": 0.83,
-              "seasonPPG": 13,
-              "last4PPG": 5.1,
-              "backup": "Jerry Jeudy"
+              "seasonPPG": 15.6,
+              "last4PPG": 17.7,
+              "backup": "Deebo Samuel Sr."
             },
             {
               "slot": "WR/TE",
@@ -562,9 +569,9 @@
         },
         {
           "week": 15,
-          "offense": 124.9,
+          "offense": 129.2,
           "defense": 116.1,
-          "total": 241,
+          "total": 245.3,
           "starters": [
             {
               "slot": "QB",
@@ -616,6 +623,22 @@
             },
             {
               "slot": "WR",
+              "name": "Tee Higgins",
+              "pos": "WR",
+              "proTeam": "CIN",
+              "opp": "CAR",
+              "status": "QUESTIONABLE",
+              "playProb": 0.9,
+              "espn": 12.1,
+              "expected": 14,
+              "dvpRank": 26,
+              "mult": 1.03,
+              "seasonPPG": 15.6,
+              "last4PPG": 17.7,
+              "backup": "DK Metcalf"
+            },
+            {
+              "slot": "WR",
               "name": "Drake London",
               "pos": "WR",
               "proTeam": "ATL",
@@ -629,22 +652,6 @@
               "seasonPPG": 12.9,
               "last4PPG": 14.3,
               "backup": null
-            },
-            {
-              "slot": "WR",
-              "name": "Tee Higgins",
-              "pos": "WR",
-              "proTeam": "CIN",
-              "opp": "CAR",
-              "status": "QUESTIONABLE",
-              "playProb": 0.9,
-              "espn": 12.1,
-              "expected": 10.9,
-              "dvpRank": 26,
-              "mult": 1.03,
-              "seasonPPG": 13,
-              "last4PPG": 5.1,
-              "backup": "DK Metcalf"
             },
             {
               "slot": "TE",
@@ -847,11 +854,11 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 11.9,
-              "expected": 10.3,
+              "expected": 11.5,
               "dvpRank": 18,
               "mult": 1.01,
-              "seasonPPG": 8.4,
-              "last4PPG": 11.6,
+              "seasonPPG": 12.6,
+              "last4PPG": 12,
               "backup": "Jerry Jeudy"
             },
             {
@@ -928,9 +935,10 @@
         ],
         "injuries": [
           "Jahmyr Gibbs: questionable (27.5 PPG)",
-          "Tee Higgins: questionable (13 PPG)",
-          "Cam Skattebo: questionable (8.5 PPG)",
-          "Deebo Samuel Sr.: questionable (8.4 PPG)"
+          "Tee Higgins: questionable (15.6 PPG)",
+          "Cam Skattebo: questionable (10.2 PPG)",
+          "Dallas Goedert: questionable (7.3 PPG)",
+          "Deebo Samuel Sr.: questionable (12.6 PPG)"
         ],
         "hot": [
           {
@@ -949,9 +957,9 @@
             "seasonPPG": 23.4
           },
           {
-            "name": "Deebo Samuel Sr.",
-            "last4PPG": 11.6,
-            "seasonPPG": 8.4
+            "name": "Cam Skattebo",
+            "last4PPG": 13.8,
+            "seasonPPG": 10.2
           }
         ],
         "bestMatchups": [
@@ -998,7 +1006,7 @@
             "pos": "WR",
             "rank": 26,
             "mult": 1.03,
-            "mu": 11.1
+            "mu": 14.5
           }
         ],
         "worstMatchups": [
@@ -1009,7 +1017,7 @@
             "pos": "WR",
             "rank": 1,
             "mult": 0.83,
-            "mu": 9.4
+            "mu": 12.2
           },
           {
             "week": 15,
@@ -1048,66 +1056,69 @@
       "seasonMissAvg": 4.8,
       "projectionMissSD": 29.7,
       "spreadTarget": 29.4,
-      "modelSpreadWk14": 29.9,
+      "modelSpreadWk14": 28,
       "defenseSpread": 16.3,
       "round1": {
-        "mean": 446.2,
-        "p10": 392,
-        "p25": 417.9,
-        "p50": 446.1,
-        "p75": 473.9,
-        "p90": 499.8,
+        "mean": 466,
+        "p10": 412.4,
+        "p25": 437.3,
+        "p50": 465.7,
+        "p75": 494.5,
+        "p90": 520.2,
         "histogram": [
           0,
           0,
+          0,
+          0,
+          0,
+          0,
+          0,
           0.01,
-          0.01,
-          0.01,
-          0.01,
+          0.04,
           0.05,
-          0.09,
-          0.23,
-          0.56,
-          0.84,
-          1.38,
-          2.33,
-          3.67,
-          4.29,
-          5.86,
-          7.36,
-          8.17,
-          9.47,
-          9.28,
-          9.69,
-          8.88,
-          7.14,
-          6.03,
-          4.73,
-          3.5,
-          2.45,
-          1.68,
-          0.96,
-          0.62,
+          0.16,
           0.36,
-          0.21,
-          0.06,
-          0.06,
-          0.02,
+          0.43,
+          0.99,
+          1.45,
+          2.28,
+          3.4,
+          4.54,
+          5.95,
+          7.4,
+          8.29,
+          9.21,
+          9.71,
+          9.08,
+          8.47,
+          7.26,
+          6.16,
+          4.76,
+          3.52,
+          2.62,
+          1.53,
+          1.07,
+          0.64,
+          0.3,
+          0.2,
+          0.1,
+          0.05,
+          0.04,
           0.01,
-          0.01,
-          0.01,
+          0,
+          0,
           0,
           0,
           0
         ]
       },
-      "round2Mean": 472.7,
+      "round2Mean": 491.8,
       "lineups": [
         {
           "week": 14,
-          "offense": 95.6,
-          "defense": 115.1,
-          "total": 210.8,
+          "offense": 105.6,
+          "defense": 117,
+          "total": 222.6,
           "starters": [
             {
               "slot": "WR",
@@ -1134,11 +1145,11 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 20.4,
-              "expected": 15.8,
+              "expected": 19.9,
               "dvpRank": 9,
               "mult": 0.95,
-              "seasonPPG": 16.9,
-              "last4PPG": 4.4,
+              "seasonPPG": 22.5,
+              "last4PPG": 17.5,
               "backup": null
             },
             {
@@ -1166,10 +1177,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 9.8,
-              "expected": 8.9,
+              "expected": 9.4,
               "dvpRank": 21,
               "mult": 1.02,
-              "seasonPPG": 7.5,
+              "seasonPPG": 9,
               "last4PPG": 8.3,
               "backup": null
             },
@@ -1262,12 +1273,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.7,
               "espn": 21.3,
-              "expected": 13.8,
+              "expected": 18.7,
               "dvpRank": 13,
               "mult": 1,
-              "seasonPPG": 16.1,
+              "seasonPPG": 21.4,
               "last4PPG": 21,
-              "backup": null
+              "backup": "Jayden Daniels"
             },
             {
               "slot": "DT",
@@ -1342,11 +1353,11 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 9.1,
-              "expected": 8.2,
+              "expected": 8.7,
               "dvpRank": 2,
               "mult": 0.86,
-              "seasonPPG": 8.7,
-              "last4PPG": 8.3,
+              "seasonPPG": 9.4,
+              "last4PPG": 9.9,
               "backup": null
             },
             {
@@ -1358,12 +1369,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.7,
               "espn": 9.9,
-              "expected": 7.7,
+              "expected": 9.5,
               "dvpRank": null,
               "mult": null,
               "seasonPPG": null,
               "last4PPG": null,
-              "backup": "Ivan Pace Jr."
+              "backup": "Blake Cashman"
             },
             {
               "slot": "CB",
@@ -1466,9 +1477,9 @@
         },
         {
           "week": 15,
-          "offense": 108.9,
-          "defense": 122.4,
-          "total": 231.2,
+          "offense": 121,
+          "defense": 122.8,
+          "total": 243.8,
           "starters": [
             {
               "slot": "QB",
@@ -1479,12 +1490,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 22.3,
-              "expected": 16.6,
+              "expected": 19.2,
               "dvpRank": 23,
               "mult": 1.04,
-              "seasonPPG": 14.9,
+              "seasonPPG": 17.9,
               "last4PPG": 13,
-              "backup": null
+              "backup": "Caleb Williams"
             },
             {
               "slot": "RB",
@@ -1495,11 +1506,11 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 22.6,
-              "expected": 17.2,
+              "expected": 21.5,
               "dvpRank": 17,
               "mult": 0.99,
-              "seasonPPG": 16.9,
-              "last4PPG": 4.4,
+              "seasonPPG": 22.5,
+              "last4PPG": 17.5,
               "backup": null
             },
             {
@@ -1543,27 +1554,27 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 13,
-              "expected": 11.9,
+              "expected": 13.5,
               "dvpRank": 28,
               "mult": 1.05,
-              "seasonPPG": 11.6,
-              "last4PPG": 9.8,
-              "backup": "Emeka Egbuka"
+              "seasonPPG": 13.9,
+              "last4PPG": 14.3,
+              "backup": "Luther Burden III"
             },
             {
               "slot": "TE",
-              "name": "T.J. Hockenson",
+              "name": "Brock Bowers",
               "pos": "TE",
-              "proTeam": "MIN",
-              "opp": "DET",
-              "status": "ACTIVE",
-              "playProb": 1,
-              "espn": 9,
-              "expected": 9.7,
-              "dvpRank": 31,
-              "mult": 1.22,
-              "seasonPPG": 8.7,
-              "last4PPG": 8.3,
+              "proTeam": "LV",
+              "opp": "DEN",
+              "status": "QUESTIONABLE",
+              "playProb": 0.9,
+              "espn": 11.5,
+              "expected": 12.7,
+              "dvpRank": 28,
+              "mult": 1.11,
+              "seasonPPG": 15.6,
+              "last4PPG": 14.2,
               "backup": null
             },
             {
@@ -1607,12 +1618,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 12.3,
-              "expected": 11.5,
+              "expected": 11.9,
               "dvpRank": null,
               "mult": null,
               "seasonPPG": null,
               "last4PPG": null,
-              "backup": "Isaiah McDuffie"
+              "backup": "Christian Elliss"
             },
             {
               "slot": "LB",
@@ -1744,18 +1755,18 @@
             },
             {
               "slot": "WR/TE",
-              "name": "Luther Burden III",
-              "pos": "WR",
-              "proTeam": "CHI",
-              "opp": "BUF",
+              "name": "T.J. Hockenson",
+              "pos": "TE",
+              "proTeam": "MIN",
+              "opp": "DET",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 9.5,
-              "expected": 9.7,
-              "dvpRank": 8,
-              "mult": 0.96,
-              "seasonPPG": 11,
-              "last4PPG": 9,
+              "espn": 9,
+              "expected": 10.4,
+              "dvpRank": 31,
+              "mult": 1.22,
+              "seasonPPG": 9.4,
+              "last4PPG": 9.9,
               "backup": null
             },
             {
@@ -1832,18 +1843,12 @@
         ],
         "injuries": [
           "Kyren Williams: questionable (13.6 PPG)",
-          "Parker Washington: questionable (11.6 PPG)",
-          "Jayden Daniels: questionable (14.9 PPG)",
-          "Brock Bowers: questionable (10.4 PPG)",
-          "Caleb Williams: questionable (16.1 PPG)"
+          "Parker Washington: questionable (13.9 PPG)",
+          "Jayden Daniels: questionable (17.9 PPG)",
+          "Brock Bowers: questionable (15.6 PPG)",
+          "Caleb Williams: questionable (21.4 PPG)"
         ],
-        "hot": [
-          {
-            "name": "Caleb Williams",
-            "last4PPG": 21,
-            "seasonPPG": 16.1
-          }
-        ],
+        "hot": [],
         "bestMatchups": [
           {
             "week": 15,
@@ -1861,7 +1866,7 @@
             "pos": "TE",
             "rank": 31,
             "mult": 1.22,
-            "mu": 9.7
+            "mu": 10.4
           },
           {
             "week": 15,
@@ -1879,7 +1884,16 @@
             "pos": "WR",
             "rank": 28,
             "mult": 1.05,
-            "mu": 12.2
+            "mu": 13.9
+          },
+          {
+            "week": 15,
+            "name": "Brock Bowers",
+            "opp": "DEN",
+            "pos": "TE",
+            "rank": 28,
+            "mult": 1.11,
+            "mu": 14.1
           }
         ],
         "worstMatchups": [
@@ -1899,7 +1913,7 @@
             "pos": "TE",
             "rank": 2,
             "mult": 0.86,
-            "mu": 8.2
+            "mu": 8.7
           },
           {
             "week": 14,
@@ -1909,15 +1923,6 @@
             "rank": 3,
             "mult": 0.9,
             "mu": 10.3
-          },
-          {
-            "week": 15,
-            "name": "Luther Burden III",
-            "opp": "BUF",
-            "pos": "WR",
-            "rank": 8,
-            "mult": 0.96,
-            "mu": 9.7
           }
         ]
       }
@@ -1947,50 +1952,53 @@
       "seasonMissAvg": -3.6,
       "projectionMissSD": 22.5,
       "spreadTarget": 25.8,
-      "modelSpreadWk14": 26,
+      "modelSpreadWk14": 26.9,
       "defenseSpread": 13.6,
       "round1": {
-        "mean": 453.3,
-        "p10": 406.5,
-        "p25": 428.5,
-        "p50": 452.9,
-        "p75": 477.8,
-        "p90": 500.8,
+        "mean": 456.1,
+        "p10": 409.2,
+        "p25": 431.6,
+        "p50": 455.9,
+        "p75": 480.5,
+        "p90": 503.5,
         "histogram": [
           0,
           0,
-          0,
+          0.01,
           0,
           0,
           0,
           0.01,
           0.01,
-          0.05,
-          0.12,
-          0.3,
-          0.55,
-          1.07,
-          1.97,
-          3.09,
-          4.68,
-          6.15,
-          8.43,
-          9.64,
-          10.73,
-          10.82,
-          10.19,
-          8.88,
-          7.36,
-          5.58,
-          4.14,
-          2.74,
-          1.64,
-          1.01,
-          0.46,
+          0.03,
+          0.03,
+          0.16,
           0.22,
-          0.08,
+          0.51,
+          0.98,
+          1.68,
+          2.6,
+          4.18,
+          5.68,
+          7.69,
+          9.11,
+          10.46,
+          11.45,
+          10.36,
+          9.48,
+          7.68,
+          6.04,
+          4.44,
+          3.29,
+          1.8,
+          1.04,
+          0.53,
+          0.33,
+          0.18,
           0.07,
-          0.04,
+          0.02,
+          0.01,
+          0.01,
           0.01,
           0,
           0,
@@ -2000,13 +2008,13 @@
           0
         ]
       },
-      "round2Mean": 467.2,
+      "round2Mean": 467.8,
       "lineups": [
         {
           "week": 14,
-          "offense": 98,
+          "offense": 102.8,
           "defense": 120.5,
-          "total": 218.5,
+          "total": 223.3,
           "starters": [
             {
               "slot": "RB",
@@ -2033,10 +2041,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 16.4,
-              "expected": 16.5,
+              "expected": 16.8,
               "dvpRank": 29,
               "mult": 1.1,
-              "seasonPPG": 12.7,
+              "seasonPPG": 13.9,
               "last4PPG": 18.3,
               "backup": null
             },
@@ -2081,10 +2089,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 10.2,
-              "expected": 9.7,
+              "expected": 10.2,
               "dvpRank": 16,
               "mult": 1,
-              "seasonPPG": 8,
+              "seasonPPG": 9.6,
               "last4PPG": 11.1,
               "backup": null
             },
@@ -2145,11 +2153,11 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 9.3,
-              "expected": 7.3,
+              "expected": 10.2,
               "dvpRank": 23,
               "mult": 1.05,
-              "seasonPPG": 6,
-              "last4PPG": 3.8,
+              "seasonPPG": 10.3,
+              "last4PPG": 11,
               "backup": null
             },
             {
@@ -2305,10 +2313,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 8,
-              "expected": 8.2,
+              "expected": 9.1,
               "dvpRank": 3,
               "mult": 0.92,
-              "seasonPPG": 6.6,
+              "seasonPPG": 9.9,
               "last4PPG": 13,
               "backup": null
             },
@@ -2321,10 +2329,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 5.6,
-              "expected": 5.6,
+              "expected": 5.7,
               "dvpRank": 6,
               "mult": 0.91,
-              "seasonPPG": 5.4,
+              "seasonPPG": 5.9,
               "last4PPG": 7.3,
               "backup": null
             },
@@ -2351,9 +2359,9 @@
         },
         {
           "week": 15,
-          "offense": 113.3,
+          "offense": 115.7,
           "defense": 117.2,
-          "total": 230.6,
+          "total": 232.9,
           "starters": [
             {
               "slot": "QB",
@@ -2396,12 +2404,12 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 13.5,
-              "expected": 13.5,
+              "expected": 13.3,
               "dvpRank": 2,
               "mult": 0.88,
               "seasonPPG": 16.6,
               "last4PPG": 16.9,
-              "backup": "RJ Harvey"
+              "backup": "Kaelon Black"
             },
             {
               "slot": "WR",
@@ -2412,27 +2420,27 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 16.3,
-              "expected": 15.7,
+              "expected": 16.1,
               "dvpRank": 19,
               "mult": 1.01,
-              "seasonPPG": 12.7,
+              "seasonPPG": 13.9,
               "last4PPG": 18.3,
               "backup": null
             },
             {
               "slot": "WR",
-              "name": "Jameson Williams",
+              "name": "DJ Moore",
               "pos": "WR",
-              "proTeam": "DET",
-              "opp": "MIN",
+              "proTeam": "BUF",
+              "opp": "CHI",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 9.9,
-              "expected": 9.9,
-              "dvpRank": 4,
-              "mult": 0.92,
-              "seasonPPG": 11.1,
-              "last4PPG": 10,
+              "espn": 10.2,
+              "expected": 10.1,
+              "dvpRank": 11,
+              "mult": 0.99,
+              "seasonPPG": 9.6,
+              "last4PPG": 11.1,
               "backup": null
             },
             {
@@ -2613,18 +2621,18 @@
             },
             {
               "slot": "WR/TE",
-              "name": "DJ Moore",
+              "name": "Jameson Williams",
               "pos": "WR",
-              "proTeam": "BUF",
-              "opp": "CHI",
+              "proTeam": "DET",
+              "opp": "MIN",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 10.2,
-              "expected": 9.7,
-              "dvpRank": 11,
-              "mult": 0.99,
-              "seasonPPG": 8,
-              "last4PPG": 11.1,
+              "espn": 9.9,
+              "expected": 9.9,
+              "dvpRank": 4,
+              "mult": 0.92,
+              "seasonPPG": 11.1,
+              "last4PPG": 10,
               "backup": null
             },
             {
@@ -2661,18 +2669,18 @@
             },
             {
               "slot": "FLEX",
-              "name": "Pat Bryant",
-              "pos": "WR",
+              "name": "RJ Harvey",
+              "pos": "RB",
               "proTeam": "DEN",
               "opp": "LV",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 8.4,
-              "expected": 8.9,
-              "dvpRank": 23,
-              "mult": 1.02,
-              "seasonPPG": 6.6,
-              "last4PPG": 13,
+              "espn": 9.8,
+              "expected": 10.6,
+              "dvpRank": 26,
+              "mult": 1.08,
+              "seasonPPG": 10.3,
+              "last4PPG": 11,
               "backup": null
             },
             {
@@ -2704,18 +2712,14 @@
         ],
         "injuries": [
           "Javonte Williams: questionable (16.6 PPG)",
-          "Antonio Williams: out (6.7 PPG)"
+          "Brian Robinson Jr.: injury reserve (8.4 PPG)",
+          "Antonio Williams: out (7.3 PPG)"
         ],
         "hot": [
           {
-            "name": "Pat Bryant",
-            "last4PPG": 13,
-            "seasonPPG": 6.6
-          },
-          {
             "name": "Justin Jefferson",
             "last4PPG": 18.3,
-            "seasonPPG": 12.7
+            "seasonPPG": 13.9
           },
           {
             "name": "Christian McCaffrey",
@@ -2723,9 +2727,9 @@
             "seasonPPG": 20.8
           },
           {
-            "name": "DJ Moore",
-            "last4PPG": 11.1,
-            "seasonPPG": 8
+            "name": "Pat Bryant",
+            "last4PPG": 13,
+            "seasonPPG": 9.9
           }
         ],
         "bestMatchups": [
@@ -2745,7 +2749,16 @@
             "pos": "WR",
             "rank": 29,
             "mult": 1.1,
-            "mu": 16.5
+            "mu": 16.8
+          },
+          {
+            "week": 15,
+            "name": "RJ Harvey",
+            "opp": "LV",
+            "pos": "RB",
+            "rank": 26,
+            "mult": 1.08,
+            "mu": 10.6
           },
           {
             "week": 15,
@@ -2783,7 +2796,7 @@
             "pos": "WR",
             "rank": 3,
             "mult": 0.92,
-            "mu": 8.2
+            "mu": 9.1
           },
           {
             "week": 14,
@@ -2810,7 +2823,7 @@
             "pos": "TE",
             "rank": 6,
             "mult": 0.91,
-            "mu": 5.6
+            "mu": 5.7
           }
         ]
       }
@@ -2840,66 +2853,69 @@
       "seasonMissAvg": 2.3,
       "projectionMissSD": 34.7,
       "spreadTarget": 32,
-      "modelSpreadWk14": 28.8,
+      "modelSpreadWk14": 29.6,
       "defenseSpread": 16.7,
       "round1": {
-        "mean": 438.9,
-        "p10": 381.1,
-        "p25": 408.1,
-        "p50": 438.3,
-        "p75": 469.7,
-        "p90": 496.9,
+        "mean": 450.1,
+        "p10": 392.4,
+        "p25": 419.5,
+        "p50": 449.9,
+        "p75": 480.6,
+        "p90": 508.3,
         "histogram": [
           0.01,
+          0,
           0.01,
           0.01,
-          0.02,
+          0.01,
           0.03,
           0.06,
+          0.07,
           0.16,
-          0.35,
-          0.5,
-          1.01,
-          1.59,
-          2.49,
-          3.38,
-          4.54,
-          5.39,
-          6.88,
-          7.86,
-          8.43,
-          8.66,
-          8.77,
-          8.03,
-          7.11,
-          6.62,
-          5.2,
-          4.03,
-          3.07,
-          2.23,
-          1.38,
-          0.93,
-          0.57,
-          0.29,
-          0.25,
-          0.13,
-          0.05,
+          0.27,
+          0.66,
+          1.06,
+          1.51,
+          2.14,
+          3.1,
+          4.27,
+          5.43,
+          6.58,
+          7.53,
+          8.5,
+          8.7,
+          8.55,
+          8.5,
+          7.46,
+          6.44,
+          5.56,
+          4.05,
+          3.32,
+          2.28,
+          1.44,
+          0.98,
+          0.58,
+          0.39,
+          0.22,
+          0.09,
+          0.08,
           0.02,
           0.01,
           0.01,
           0.01,
+          0,
           0,
           0,
           0
         ]
       },
-      "round2Mean": 450.7,
+      "round2Mean": 462.3,
       "lineups": [
         {
           "week": 14,
-          "offense": 104.1,
+          "offense": 110.3,
           "defense": 107.4,
-          "total": 211.5,
+          "total": 217.7,
           "starters": [
             {
               "slot": "RB",
@@ -2942,11 +2958,11 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 15,
-              "expected": 13.8,
+              "expected": 16.9,
               "dvpRank": 25,
               "mult": 1.03,
-              "seasonPPG": 10,
-              "last4PPG": 15.8,
+              "seasonPPG": 17.2,
+              "last4PPG": 20.1,
               "backup": null
             },
             {
@@ -2990,7 +3006,7 @@
               "status": "QUESTIONABLE",
               "playProb": 0.7,
               "espn": 15,
-              "expected": 14.5,
+              "expected": 15.4,
               "dvpRank": 17,
               "mult": 1.02,
               "seasonPPG": 17,
@@ -3006,10 +3022,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 15.6,
-              "expected": 14.9,
+              "expected": 16.4,
               "dvpRank": 23,
               "mult": 1.05,
-              "seasonPPG": 9.7,
+              "seasonPPG": 14.5,
               "last4PPG": 19.2,
               "backup": null
             },
@@ -3086,10 +3102,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 8.7,
-              "expected": 7.8,
+              "expected": 8.5,
               "dvpRank": 11,
               "mult": 0.99,
-              "seasonPPG": 7,
+              "seasonPPG": 9.3,
               "last4PPG": 7.3,
               "backup": null
             },
@@ -3258,9 +3274,9 @@
         },
         {
           "week": 15,
-          "offense": 103.9,
+          "offense": 114,
           "defense": 118.1,
-          "total": 222,
+          "total": 232.1,
           "starters": [
             {
               "slot": "QB",
@@ -3271,7 +3287,7 @@
               "status": "QUESTIONABLE",
               "playProb": 0.9,
               "espn": 19.5,
-              "expected": 17.9,
+              "expected": 18.2,
               "dvpRank": 32,
               "mult": 1.12,
               "seasonPPG": 17,
@@ -3303,10 +3319,10 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 17.2,
-              "expected": 15.9,
+              "expected": 17.4,
               "dvpRank": 26,
               "mult": 1.08,
-              "seasonPPG": 9.7,
+              "seasonPPG": 14.5,
               "last4PPG": 19.2,
               "backup": null
             },
@@ -3319,28 +3335,28 @@
               "status": "ACTIVE",
               "playProb": 1,
               "espn": 13.2,
-              "expected": 11.8,
+              "expected": 14.3,
               "dvpRank": 2,
               "mult": 0.84,
-              "seasonPPG": 10,
-              "last4PPG": 15.8,
+              "seasonPPG": 17.2,
+              "last4PPG": 20.1,
               "backup": null
             },
             {
               "slot": "WR",
-              "name": "Chris Olave",
+              "name": "Davante Adams",
               "pos": "WR",
-              "proTeam": "NO",
-              "opp": "TB",
-              "status": "ACTIVE",
-              "playProb": 1,
-              "espn": 10.3,
-              "expected": 10.9,
-              "dvpRank": 12,
-              "mult": 0.99,
-              "seasonPPG": 12.8,
-              "last4PPG": 9.9,
-              "backup": null
+              "proTeam": "LAR",
+              "opp": "DAL",
+              "status": "INJURY_RESERVE",
+              "playProb": 0.9,
+              "espn": 13.5,
+              "expected": 13.7,
+              "dvpRank": 30,
+              "mult": 1.11,
+              "seasonPPG": 14.7,
+              "last4PPG": 11.9,
+              "backup": "Caleb Douglas"
             },
             {
               "slot": "TE",
@@ -3536,18 +3552,18 @@
             },
             {
               "slot": "WR/TE",
-              "name": "Caleb Douglas",
+              "name": "Chris Olave",
               "pos": "WR",
-              "proTeam": "MIA",
-              "opp": "GB",
+              "proTeam": "NO",
+              "opp": "TB",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 9,
-              "expected": 8.1,
-              "dvpRank": 16,
-              "mult": 1,
-              "seasonPPG": 7,
-              "last4PPG": 7.3,
+              "espn": 10.3,
+              "expected": 10.9,
+              "dvpRank": 12,
+              "mult": 0.99,
+              "seasonPPG": 12.8,
+              "last4PPG": 9.9,
               "backup": null
             },
             {
@@ -3624,21 +3640,16 @@
           "Quinnen Williams (wk 14, IDP)"
         ],
         "injuries": [
-          "Davante Adams: injury reserve (7.4 PPG)",
+          "Davante Adams: injury reserve (14.7 PPG)",
           "Matthew Stafford: questionable (17 PPG)",
-          "Tyler Shough: out (17.8 PPG)",
+          "Tyler Shough: out (19.4 PPG)",
           "DeMario Douglas: questionable (8 PPG)"
         ],
         "hot": [
           {
             "name": "Jonah Coleman",
             "last4PPG": 19.2,
-            "seasonPPG": 9.7
-          },
-          {
-            "name": "DeVonta Smith",
-            "last4PPG": 15.8,
-            "seasonPPG": 10
+            "seasonPPG": 14.5
           }
         ],
         "bestMatchups": [
@@ -3650,6 +3661,15 @@
             "rank": 32,
             "mult": 1.12,
             "mu": 18.4
+          },
+          {
+            "week": 15,
+            "name": "Davante Adams",
+            "opp": "DAL",
+            "pos": "WR",
+            "rank": 30,
+            "mult": 1.11,
+            "mu": 14.3
           },
           {
             "week": 14,
@@ -3676,7 +3696,7 @@
             "pos": "RB",
             "rank": 26,
             "mult": 1.08,
-            "mu": 15.9
+            "mu": 17.4
           },
           {
             "week": 14,
@@ -3685,7 +3705,7 @@
             "pos": "WR",
             "rank": 25,
             "mult": 1.03,
-            "mu": 13.8
+            "mu": 16.9
           }
         ],
         "worstMatchups": [
@@ -3696,7 +3716,7 @@
             "pos": "WR",
             "rank": 2,
             "mult": 0.84,
-            "mu": 11.8
+            "mu": 14.3
           },
           {
             "week": 15,

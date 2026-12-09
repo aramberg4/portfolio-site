@@ -132,11 +132,13 @@ async function main() {
   const proTeams = {};
   for (const t of pro.settings.proTeams) {
     const opp = {};
+    const gameDate = {};
     for (const [wk, games] of Object.entries(t.proGamesByScoringPeriod || {})) {
       const g = games[0];
       opp[Number(wk)] = g.homeProTeamId === t.id ? g.awayProTeamId : g.homeProTeamId;
+      gameDate[Number(wk)] = g.date;
     }
-    proTeams[t.id] = { abbrev: t.abbrev, bye: t.byeWeek, opp };
+    proTeams[t.id] = { abbrev: t.abbrev, bye: t.byeWeek, opp, gameDate };
   }
   const abbrev = (id) => (proTeams[id] ? proTeams[id].abbrev : 'FA');
 
@@ -167,6 +169,18 @@ async function main() {
     };
   }
   const rosterIds = Object.values(teams).flatMap((t) => t.roster.map((p) => p.id));
+
+  // ESPN injury details: expected return date and out-for-season flag (kona_playercard view)
+  const cards = await get(leaguePath('view=kona_playercard&scoringPeriodId=14'), { players: { filterIds: { value: rosterIds } } });
+  const injuryDetails = Object.fromEntries(cards.players.map((pl) => [pl.player.id, pl.player.injuryDetails || null]));
+  for (const t of Object.values(teams)) {
+    for (const p of t.roster) {
+      const d = injuryDetails[p.id];
+      p.outForSeason = !!(d && d.outForSeason);
+      // [y, m, d] -> ms at the start of that day, US Eastern (UTC-5 in December)
+      p.returnDate = d && d.expectedReturnDate ? Date.UTC(d.expectedReturnDate[0], d.expectedReturnDate[1] - 1, d.expectedReturnDate[2], 5) : null;
+    }
+  }
 
   // Weekly player stats: offense pool (for defense-vs-position) + all rostered players
   const weekly = {}; // playerId -> { actual: {wk: pts}, proj: {wk: pts}, actualTeam: {wk: proTeamId} }
@@ -263,17 +277,24 @@ async function main() {
     const status = p.injuryStatus;
     let playProb = status in PLAY_PROB ? PLAY_PROB[status] : 1;
     if (wk > 14) {
-      // Status is for this week; later weeks lean on ESPN's own projection
+      // Status is for week 14. Later weeks: injured players are 90% once back, per ESPN's return date
       if (espn <= 0) playProb = 0;
-      else if (playProb === 0) playProb = 0.5;
-      else if (playProb < 1) playProb = 0.9;
+      else if (playProb < 1) playProb = p.returnDate || playProb > 0 ? 0.9 : 0; // OUT/IR with no return date stays out
     }
     if (p.onIR && espn <= 0) playProb = 0;
+    // Not back yet: ESPN's expected return date is after this week's game
+    const gameDate = pro && pro.gameDate[wk];
+    if (p.returnDate && gameDate && p.returnDate > gameDate) playProb = 0;
+    if (p.outForSeason) playProb = 0;
     const override = (PLAY_PROB_OVERRIDES[p.name] || {})[wk];
     if (override !== undefined) playProb = override;
     if (onBye) playProb = 0;
 
-    const games = Object.entries(w.actual).filter(([k]) => Number(k) <= 13).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v);
+    // Games played, weeks 1-13. ESPN logs a 0.0 for weeks a rostered player was ruled out
+    // (e.g. Kenneth Walker, weeks 10-12); a 0 with a 0 projection is a missed game, not a dud.
+    const games = Object.entries(w.actual)
+      .filter(([k, v]) => Number(k) <= 13 && !(v === 0 && !(w.proj[k] > 0)))
+      .sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v);
     const pos = OFFENSE_POS[p.posId];
     const oppId = pro && pro.opp[wk];
     let mu, sigma, matchup = null, seasonPPG = null, last4PPG = null;
@@ -342,14 +363,14 @@ async function main() {
     const backupsUsed = new Set();
     for (const s of starters) {
       if (s.empty || s.playProb >= 1) continue;
-      const b = players.filter((x) => !used.has(x.id) && !backupsUsed.has(x.id) && x.eligible.includes(s.slot) && x.playProb >= 1)
-        .sort((a, c) => c.mu - a.mu)[0];
-      if (b) { backupsUsed.add(b.id); s.backup = { name: b.name, mu: b.mu, sigma: b.sigma, offense: b.offense }; }
+      const b = players.filter((x) => !used.has(x.id) && !backupsUsed.has(x.id) && x.eligible.includes(s.slot) && x.playProb > 0)
+        .sort((a, c) => c.mu * c.playProb - a.mu * a.playProb)[0];
+      if (b) { backupsUsed.add(b.id); s.backup = { name: b.name, mu: b.mu, sigma: b.sigma, offense: b.offense, playProb: b.playProb }; }
     }
     const h = history[team.id];
     const off = starters.filter((s) => !s.empty && s.offense);
     const def = starters.filter((s) => !s.empty && !s.offense);
-    const expected = (s) => s.mu * s.playProb + (s.backup ? s.backup.mu * (1 - s.playProb) : 0);
+    const expected = (s) => s.mu * s.playProb + (s.backup ? s.backup.mu * s.backup.playProb * (1 - s.playProb) : 0);
     return {
       week: wk,
       starters,
@@ -366,19 +387,24 @@ async function main() {
   // ---------- Monte Carlo ----------
   const rand = mulberry32(SEED);
   const z = normalSampler(rand);
-  function drawWeek(lu) {
-    let total = 0;
+  // One simulated week. Who plays is drawn first (injury risk); then each player who plays gets
+  // performance noise. Only the noise is rescaled to the team's target spread (k), so injury
+  // risk still widens the range on top of it.
+  const playsDraw = (prob) => prob >= 1 || rand() < prob;
+  function drawWeek(lu, k) {
+    let base = lu.defenseMu, noise = lu.defenseSigma * z(); // defenders/K/DST/P/HC as one unit
     for (const s of lu.starters) {
       if (s.empty || !s.offense) continue;
-      const plays = s.playProb >= 1 || rand() < s.playProb;
-      if (plays) total += Math.max(0, s.mu + s.sigma * z());
-      else if (s.backup) total += Math.max(0, s.backup.mu + (s.backup.sigma || 0) * z());
+      const who = playsDraw(s.playProb) ? s : s.backup && playsDraw(s.backup.playProb) ? s.backup : null;
+      if (!who) continue;
+      base += who.mu;
+      noise += who.sigma * z();
     }
-    // Defenders/K/DST/P/HC as one unit: ESPN mean, team's season spread
-    total += lu.defenseMu + lu.defenseSigma * z();
-    return total;
+    return base + k * noise;
   }
-  // Each team-week's simulated spread is rescaled (around its simulated mean) to a target:
+  // Spread of the performance noise alone, with the projected starters all playing
+  const noiseSD = (lu) => Math.sqrt(lu.defenseSigma ** 2 + lu.starters.filter((s) => !s.empty && s.offense).reduce((a, s) => a + s.sigma ** 2, 0));
+  // Each team-week's performance noise is rescaled to a target:
   // halfway between how far that team's actual scores missed ESPN's projections this season
   // and the league-wide figure. A 13-week SD is noisy, so it is pulled toward the league.
   const leagueMissSD = sd(leagueMisses);
@@ -388,13 +414,10 @@ async function main() {
     const out = Object.fromEntries(TEAMS.map((id) => [id, new Float64Array(SIMS)]));
     for (const id of TEAMS) {
       for (const wk of weeks) {
-        const draws = new Float64Array(SIMS);
-        for (let i = 0; i < SIMS; i++) draws[i] = drawWeek(lineups[id][wk]);
-        const m = mean(draws);
-        const raw = sd(Array.from(draws));
+        const raw = noiseSD(lineups[id][wk]);
         rawSpread[`${id}-${wk}`] = raw;
         const k = raw > 0 ? spreadTarget[id] / raw : 1;
-        for (let i = 0; i < SIMS; i++) out[id][i] += m + k * (draws[i] - m);
+        for (let i = 0; i < SIMS; i++) out[id][i] += drawWeek(lineups[id][wk], k);
       }
     }
     return out;
@@ -483,7 +506,7 @@ async function main() {
     total: round1(lu.offenseMu + lu.defenseMu),
     starters: lu.starters.filter((s) => !s.empty).map((s) => ({
       slot: s.slotName, name: s.name, pos: s.pos, proTeam: s.proTeam, opp: s.opp, status: s.status,
-      playProb: s.playProb, espn: s.espn, expected: round1(s.mu * s.playProb + (s.backup ? s.backup.mu * (1 - s.playProb) : 0)),
+      playProb: s.playProb, espn: s.espn, expected: round1(s.mu * s.playProb + (s.backup ? s.backup.mu * s.backup.playProb * (1 - s.playProb) : 0)),
       dvpRank: s.dvpRank, mult: s.mult, seasonPPG: s.seasonPPG, last4PPG: s.last4PPG, backup: s.backup ? s.backup.name : null,
     })),
     emptySlots: lu.starters.filter((s) => s.empty).map((s) => s.slotName),
@@ -502,8 +525,9 @@ async function main() {
       'Offense: half ESPN projection, half recent form (60% season PPG, 40% last-4 PPG) times a matchup multiplier.',
       'Matchup multiplier: fantasy points the opposing defense allowed to that position in weeks 1-13, pulled halfway toward league average.',
       'Defenders, K, D/ST, P and HC: ESPN projection only, with the team\'s season spread on those slots.',
-      'Byes score 0. OUT/IR = 0. Doubtful plays 25% of the time, questionable 70%; a benched starter is replaced by the best healthy backup.',
-      'Each team\'s spread is scaled to how far its actual scores missed ESPN\'s projections this season, pulled halfway toward the league-wide figure.',
+      'Byes score 0. Week 14: OUT/IR = 0, doubtful plays 25% of the time, questionable 70%. Later weeks: injured players are 90% once ESPN\'s expected return date has passed, 0 before it; out-for-season = 0.',
+      'A starter who sits is replaced by the best bench backup for his slot, who may himself be questionable.',
+      'Each team\'s performance noise is scaled to how far its actual scores missed ESPN\'s projections this season, pulled halfway toward the league-wide figure. Injury risk widens the range on top of that.',
       'No adjustment for teams beating or missing their projections on average: over 13 weeks that difference is within normal noise.',
     ],
     dvpRankNote: 'Defense rank 1 = allows the fewest fantasy points to the position, 32 = allows the most.',
