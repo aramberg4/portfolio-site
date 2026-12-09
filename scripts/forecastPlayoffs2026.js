@@ -43,7 +43,9 @@ const MIN_CV = 0.4; // offensive player SD floor as a share of his mean
 const PLAY_PROB = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0, SUSPENSION: 0 };
 // Manual chance-of-playing overrides from practice reports, by player name and week.
 // e.g. { 'Matthew Stafford': { 14: 0.95, 15: 0.95 } } after a full practice.
-const PLAY_PROB_OVERRIDES = {};
+const PLAY_PROB_OVERRIDES = {
+  'Davante Adams': { 15: 0.2 }, // McVay: IR practice window not opened in week 14 (AP, Dec 7)
+};
 // Weeks where lineups are already set in ESPN: use each team's actual lineup instead of the best-possible one.
 const SET_LINEUP_WEEKS = [14];
 // Expected lineup changes not yet made in ESPN, by team id: { out: player benched, in: player started in his slot }.

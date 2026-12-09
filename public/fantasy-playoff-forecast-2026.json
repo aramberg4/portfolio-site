@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T16:24:38.212Z",
+  "generatedAt": "2026-12-09T16:36:07.121Z",
   "season": 2026,
   "round": {
     "name": "Round 1",
@@ -26,13 +26,13 @@
   "recommendation": {
     "teamId": 3,
     "owner": "Michael Eaton",
-    "winProb": 0.7067,
-    "tiebreakUsed": true
+    "winProb": 0.72805,
+    "tiebreakUsed": false
   },
   "opponents": [
     {
       "teamId": 3,
-      "winProb": 0.7067,
+      "winProb": 0.72805,
       "otherSemi": {
         "teamA": 2,
         "teamB": 6,
@@ -40,8 +40,8 @@
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Aidan O'Brien"
       },
-      "round2WinProbIfAdvance": 0.5842118000000001,
-      "titleProb": 0.41286247906000006,
+      "round2WinProbIfAdvance": 0.57762788,
+      "titleProb": 0.42054197803399995,
       "owner": "Michael Eaton"
     },
     {
@@ -50,12 +50,12 @@
       "otherSemi": {
         "teamA": 2,
         "teamB": 3,
-        "pTeamAWins": 0.59815,
+        "pTeamAWins": 0.6306,
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Michael Eaton"
       },
-      "round2WinProbIfAdvance": 0.58228598,
-      "titleProb": 0.40352418413999996,
+      "round2WinProbIfAdvance": 0.57300303,
+      "titleProb": 0.39709109978999996,
       "owner": "Aidan O'Brien"
     },
     {
@@ -64,19 +64,18 @@
       "otherSemi": {
         "teamA": 6,
         "teamB": 3,
-        "pTeamAWins": 0.54005,
+        "pTeamAWins": 0.57075,
         "teamAOwner": "Aidan O'Brien",
         "teamBOwner": "Michael Eaton"
       },
-      "round2WinProbIfAdvance": 0.6809126725,
-      "titleProb": 0.423527682295,
+      "round2WinProbIfAdvance": 0.6741019500000001,
+      "titleProb": 0.41929141290000005,
       "owner": "Alec Greaney"
     }
   ],
   "distribution": {
     "binWidth": 10,
     "binStarts": [
-      240,
       250,
       260,
       270,
@@ -164,7 +163,6 @@
           0,
           0,
           0,
-          0,
           0.01,
           0.02,
           0.04,
@@ -204,7 +202,7 @@
           0.01
         ]
       },
-      "round2Mean": 493.9,
+      "round2Mean": 493.5,
       "lineups": [
         {
           "week": 14,
@@ -1066,7 +1064,6 @@
         "p75": 494.5,
         "p90": 520.2,
         "histogram": [
-          0,
           0,
           0,
           0,
@@ -1963,7 +1960,6 @@
         "p90": 503.5,
         "histogram": [
           0,
-          0,
           0.01,
           0,
           0,
@@ -2008,7 +2004,7 @@
           0
         ]
       },
-      "round2Mean": 467.8,
+      "round2Mean": 467.4,
       "lineups": [
         {
           "week": 14,
@@ -2856,60 +2852,59 @@
       "modelSpreadWk14": 29.6,
       "defenseSpread": 16.7,
       "round1": {
-        "mean": 450.1,
-        "p10": 392.4,
-        "p25": 419.5,
-        "p50": 449.9,
-        "p75": 480.6,
-        "p90": 508.3,
+        "mean": 445.4,
+        "p10": 387.6,
+        "p25": 415,
+        "p50": 445.4,
+        "p75": 475.8,
+        "p90": 503.4,
         "histogram": [
           0.01,
           0,
-          0.01,
-          0.01,
-          0.01,
-          0.03,
+          0,
+          0.04,
+          0.04,
           0.06,
-          0.07,
+          0.17,
+          0.3,
+          0.51,
+          0.75,
+          1.16,
+          1.81,
+          2.65,
+          3.46,
+          4.73,
+          5.88,
+          7.2,
+          7.79,
+          8.69,
+          8.6,
+          8.67,
+          8.19,
+          7.19,
+          5.82,
+          4.85,
+          3.81,
+          2.72,
+          1.84,
+          1.29,
+          0.84,
+          0.43,
+          0.3,
           0.16,
-          0.27,
-          0.66,
-          1.06,
-          1.51,
-          2.14,
-          3.1,
-          4.27,
-          5.43,
-          6.58,
-          7.53,
-          8.5,
-          8.7,
-          8.55,
-          8.5,
-          7.46,
-          6.44,
-          5.56,
-          4.05,
-          3.32,
-          2.28,
-          1.44,
-          0.98,
-          0.58,
-          0.39,
-          0.22,
-          0.09,
           0.08,
           0.02,
-          0.01,
-          0.01,
+          0.02,
+          0,
           0.01,
           0,
+          0.01,
           0,
           0,
           0
         ]
       },
-      "round2Mean": 462.3,
+      "round2Mean": 462.8,
       "lineups": [
         {
           "week": 14,
@@ -3274,9 +3269,9 @@
         },
         {
           "week": 15,
-          "offense": 114,
+          "offense": 109,
           "defense": 118.1,
-          "total": 232.1,
+          "total": 227.1,
           "starters": [
             {
               "slot": "QB",
@@ -3344,19 +3339,19 @@
             },
             {
               "slot": "WR",
-              "name": "Davante Adams",
+              "name": "Chris Olave",
               "pos": "WR",
-              "proTeam": "LAR",
-              "opp": "DAL",
-              "status": "INJURY_RESERVE",
-              "playProb": 0.9,
-              "espn": 13.5,
-              "expected": 13.7,
-              "dvpRank": 30,
-              "mult": 1.11,
-              "seasonPPG": 14.7,
-              "last4PPG": 11.9,
-              "backup": "Caleb Douglas"
+              "proTeam": "NO",
+              "opp": "TB",
+              "status": "ACTIVE",
+              "playProb": 1,
+              "espn": 10.3,
+              "expected": 10.9,
+              "dvpRank": 12,
+              "mult": 0.99,
+              "seasonPPG": 12.8,
+              "last4PPG": 9.9,
+              "backup": null
             },
             {
               "slot": "TE",
@@ -3552,18 +3547,18 @@
             },
             {
               "slot": "WR/TE",
-              "name": "Chris Olave",
+              "name": "Caleb Douglas",
               "pos": "WR",
-              "proTeam": "NO",
-              "opp": "TB",
+              "proTeam": "MIA",
+              "opp": "GB",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 10.3,
-              "expected": 10.9,
-              "dvpRank": 12,
-              "mult": 0.99,
-              "seasonPPG": 12.8,
-              "last4PPG": 9.9,
+              "espn": 9,
+              "expected": 8.8,
+              "dvpRank": 16,
+              "mult": 1,
+              "seasonPPG": 9.3,
+              "last4PPG": 7.3,
               "backup": null
             },
             {
@@ -3661,15 +3656,6 @@
             "rank": 32,
             "mult": 1.12,
             "mu": 18.4
-          },
-          {
-            "week": 15,
-            "name": "Davante Adams",
-            "opp": "DAL",
-            "pos": "WR",
-            "rank": 30,
-            "mult": 1.11,
-            "mu": 14.3
           },
           {
             "week": 14,
