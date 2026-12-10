@@ -12,24 +12,30 @@ const TOOLTIP = {
 const AXIS = { ticks: { color: '#9CA3AF' }, grid: { color: '#374151' } };
 const pct = (p) => `${Math.round(p * 100)}%`;
 const firstName = (owner) => owner.split(' ')[0];
+// Offense / defense bar colors, one pair per week of the round
+const WEEK_COLORS = [['#22d3ee', '#0e7490'], ['#a78bfa', '#6d28d9']];
 
 function SectionTitle({ title, subtitle }) {
   return (
     <>
       <h3 className="font-bold text-white text-center" style={{ fontSize: '1.125rem', marginBottom: '0.25rem' }}>{title}</h3>
-      <p className="text-center" style={{ color: '#6b7280', fontSize: '0.75rem', marginBottom: '1.5rem' }}>{subtitle}</p>
+      <p className="text-center" style={{ color: '#9ca3af', fontSize: '0.75rem', marginBottom: '1.5rem' }}>{subtitle}</p>
     </>
   );
 }
 
 export default function PlayoffForecast2026() {
   const [f, setF] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetch('/fantasy-playoff-forecast-2026.json')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(setF)
-      .catch(() => setF(null));
+      .catch(() => setFailed(true));
   }, []);
 
   const byId = useMemo(() => (f ? Object.fromEntries(f.teams.map((t) => [t.teamId, t])) : {}), [f]);
@@ -65,7 +71,7 @@ export default function PlayoffForecast2026() {
           },
         },
         scales: {
-          x: { ...AXIS, min: 50, max: 100, title: { display: true, text: 'Austin win chance (%)', color: '#9CA3AF' } },
+          x: { ...AXIS, min: 0, max: 100, title: { display: true, text: 'Austin win chance (%)', color: '#9CA3AF' } },
           y: { ticks: { color: '#E5E7EB', font: { size: 13 } }, grid: { display: false } },
         },
       },
@@ -93,7 +99,7 @@ export default function PlayoffForecast2026() {
           tooltip: { ...TOOLTIP, callbacks: { title: (items) => `${items[0].label - half}–${Number(items[0].label) + half} pts`, label: (i) => `${i.dataset.label}: ${i.parsed.y}%` } },
         },
         scales: {
-          x: { ...AXIS, title: { display: true, text: 'Weeks 14 + 15 combined points', color: '#9CA3AF' }, ticks: { color: '#9CA3AF', maxTicksLimit: 10 } },
+          x: { ...AXIS, title: { display: true, text: `Weeks ${f.round.weeks.join(' + ')} combined points`, color: '#9CA3AF' }, ticks: { color: '#9CA3AF', maxTicksLimit: 10 } },
           y: { ...AXIS, beginAtZero: true, title: { display: true, text: '% of simulations', color: '#9CA3AF' } },
         },
       },
@@ -110,12 +116,13 @@ export default function PlayoffForecast2026() {
     return {
       data: {
         labels: f.teams.map((t) => firstName(t.owner)),
-        datasets: [
-          mk('Wk 14 offense', 14, 'offense', '#22d3ee', 'w14'),
-          mk('Wk 14 IDP / K / DST', 14, 'defense', '#0e7490', 'w14'),
-          mk('Wk 15 offense', 15, 'offense', '#a78bfa', 'w15'),
-          mk('Wk 15 IDP / K / DST', 15, 'defense', '#6d28d9', 'w15'),
-        ],
+        datasets: f.round.weeks.flatMap((wk, i) => {
+          const [offense, defense] = WEEK_COLORS[i % WEEK_COLORS.length];
+          return [
+            mk(`Wk ${wk} offense`, wk, 'offense', offense, `w${wk}`),
+            mk(`Wk ${wk} IDP / K / DST`, wk, 'defense', defense, `w${wk}`),
+          ];
+        }),
       },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -158,9 +165,25 @@ export default function PlayoffForecast2026() {
     };
   }, [f]);
 
+  if (failed) {
+    return (
+      <div className="rounded-xl" style={CARD} role="status">
+        <p className="text-center" style={{ color: '#d1d5db', fontSize: '0.875rem', margin: 0 }}>
+          The playoff forecast could not be loaded. Refresh the page to try again.
+        </p>
+      </div>
+    );
+  }
   if (!f) return null;
 
   const rec = f.recommendation;
+  const weeks = f.round.weeks;
+  const seasonWeeks = f.teams[0].weeklyScores.length;
+  // Text alternatives for the charts, which are canvases
+  const winLabel = `Austin's ${f.round.name.toLowerCase()} win chance by opponent: ${f.opponents.map((o) => `${o.owner} ${pct(o.winProb)}`).join(', ')}.`;
+  const distLabel = `Simulated weeks ${weeks.join(' + ')} totals. ${f.teams.map((t) => `${t.owner}: average ${t.round1.mean}, middle 80% ${t.round1.p10} to ${t.round1.p90}`).join('; ')}.`;
+  const weekLabel = `Projected points by week. ${f.teams.map((t) => `${t.owner}: ${t.lineups.map((l) => `week ${l.week} ${l.total}`).join(', ')}`).join('; ')}.`;
+  const trendLabel = `Weekly scores for weeks 1 to ${seasonWeeks}. ${f.teams.map((t) => `${t.owner}: last three ${t.weeklyScores.slice(-3).join(', ')}`).join('; ')}.`;
   const updated = new Date(f.generatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
   return (
@@ -168,43 +191,43 @@ export default function PlayoffForecast2026() {
       {/* Recommendation + win chances */}
       <div className="rounded-xl" style={CARD}>
         <SectionTitle
-          title="2026 Playoff Pick: Round 1 Forecast (Weeks 14–15)"
+          title={`${f.season} Playoff Pick: ${f.round.name} Forecast (Weeks ${weeks.join('–')})`}
           subtitle={`Austin is the 1 seed and picks his round 1 opponent · ${f.sims.toLocaleString()} simulations · Updated ${updated}`}
         />
         <div className="text-center" style={{ marginBottom: '1.25rem' }}>
           <div style={{ color: '#9ca3af', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>The pick</div>
           <div className="font-bold" style={{ color: COLORS[rec.teamId], fontSize: '1.75rem', lineHeight: 1.2 }}>{rec.owner}</div>
           <div style={{ color: '#d1d5db', fontSize: '0.875rem' }}>
-            Austin wins round 1 in {pct(rec.winProb)} of simulations against {firstName(rec.owner)}
-            {rec.tiebreakUsed ? ' (decided on the weeks 16–17 tiebreaker)' : ''}
+            Austin wins {f.round.name.toLowerCase()} in {pct(rec.winProb)} of simulations against {firstName(rec.owner)}
+            {rec.tiebreakUsed ? ` (decided on the ${f.tiebreakWeeks ? `weeks ${f.tiebreakWeeks.join('–')}` : 'next round'} tiebreaker)` : ''}
           </div>
         </div>
         <div style={{ height: 200 }}>
-          <Bar data={winChart.data} options={winChart.options} />
+          <Bar data={winChart.data} options={winChart.options} role="img" aria-label={winLabel} />
         </div>
       </div>
 
       {/* Distributions */}
       <div className="rounded-xl" style={CARD}>
-        <SectionTitle title="Projected Round 1 Totals" subtitle="How often each team lands at each two-week score · Less overlap with Austin's curve means a safer matchup" />
+        <SectionTitle title={`Projected ${f.round.name} Totals`} subtitle="How often each team lands at each two-week score · Less overlap with Austin's curve means a safer matchup" />
         <div style={{ height: 320 }}>
-          <Line data={distChart.data} options={distChart.options} />
+          <Line data={distChart.data} options={distChart.options} role="img" aria-label={distLabel} />
         </div>
       </div>
 
       {/* Week-by-week projections */}
       <div className="rounded-xl" style={CARD}>
-        <SectionTitle title="Projected Points by Week" subtitle="Best projected lineup, split into offense and IDP / K / D/ST" />
+        <SectionTitle title="Projected Points by Week" subtitle="Each team's lineup for the week, split into offense and IDP / K / D/ST" />
         <div style={{ height: 320 }}>
-          <Bar data={weekChart.data} options={weekChart.options} />
+          <Bar data={weekChart.data} options={weekChart.options} role="img" aria-label={weekLabel} />
         </div>
       </div>
 
       {/* Season trend */}
       <div className="rounded-xl" style={CARD}>
-        <SectionTitle title="Regular Season Scoring" subtitle="Weekly totals, weeks 1–13 · Hover a week for all four teams" />
+        <SectionTitle title="Regular Season Scoring" subtitle={`Weekly totals, weeks 1–${seasonWeeks} · Hover a week for all four teams`} />
         <div style={{ height: 300 }}>
-          <Line data={trendChart.data} options={trendChart.options} />
+          <Line data={trendChart.data} options={trendChart.options} role="img" aria-label={trendLabel} />
         </div>
       </div>
 
@@ -217,12 +240,12 @@ export default function PlayoffForecast2026() {
           return (
             <div key={o.teamId} className="rounded-xl" style={{ ...CARD, padding: '1.25rem', borderTop: `3px solid ${COLORS[o.teamId]}` }}>
               <div className="font-bold text-white" style={{ fontSize: '1rem' }}>{t.owner}</div>
-              <div style={{ color: '#6b7280', fontSize: '0.75rem', marginBottom: '0.75rem' }}>
+              <div style={{ color: '#9ca3af', fontSize: '0.75rem', marginBottom: '0.75rem' }}>
                 Seed {t.seed} · {t.record} · {t.name}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                 <Stat label="Austin wins" value={pct(o.winProb)} color={COLORS[o.teamId]} />
-                <Stat label="Proj. wk 14+15" value={t.round1.mean} />
+                <Stat label={`Proj. wk ${weeks.join('+')}`} value={t.round1.mean} />
                 <Stat label="Last 3 wks" value={t.weeklyScores.slice(-3).join(' · ')} small />
               </div>
               <FactorList label="Byes" items={kf.byes} />
@@ -259,7 +282,7 @@ export default function PlayoffForecast2026() {
 function Stat({ label, value, color = '#F9FAFB', small = false }) {
   return (
     <div>
-      <div style={{ color: '#6b7280', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
+      <div style={{ color: '#9ca3af', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
       <div className="font-bold" style={{ color, fontSize: small ? '0.8rem' : '1.1rem', marginTop: small ? '0.2rem' : 0 }}>{value}</div>
     </div>
   );
@@ -269,7 +292,7 @@ function FactorList({ label, items, tone = '#d1d5db' }) {
   if (!items || items.length === 0) return null;
   return (
     <div style={{ marginTop: '0.6rem' }}>
-      <div style={{ color: '#6b7280', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
+      <div style={{ color: '#9ca3af', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
       <ul style={{ margin: '0.15rem 0 0', padding: 0, listStyle: 'none' }}>
         {items.map((i) => <li key={i} style={{ color: tone, fontSize: '0.8rem', lineHeight: 1.5 }}>{i}</li>)}
       </ul>

@@ -4,24 +4,25 @@
  * 2026 playoff round 1 forecast (weeks 14 + 15) for ESPN league 26867.
  *
  * Austin (1 seed) picks his round 1 opponent from seeds 2-4. This script pulls
- * live ESPN data, builds each team's best projected lineup for weeks 14-17,
- * Monte Carlo simulates the two-week totals and writes
- * public/fantasy-playoff-forecast-2026.json for the Analytics tab.
+ * live ESPN data, takes each team's lineup for weeks 14-17 (the set ESPN lineup
+ * for SET_LINEUP_WEEKS, the best projected one otherwise), Monte Carlo simulates
+ * the two-week totals and writes public/fantasy-playoff-forecast-2026.json for
+ * the Analytics tab.
  *
  * Usage: ESPN_S2=... ESPN_SWID={...} node scripts/forecastPlayoffs2026.js [seed]
+ * Optional env: FORECAST_AS_OF (ISO time to run as of, for a repeatable run),
+ *               FORECAST_OUT (write the JSON somewhere other than public/).
  */
 
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { ESPN_S2, SWID } = require('./lib/espnAuth');
+const { mean, sd, round1, mulberry32, normalSampler, playProbability, offenseMean, unknownNames } = require('./lib/forecastModel');
 
 const LEAGUE_ID = 26867;
 const SEASON = 2026;
 const HOST = 'lm-api-reads.fantasy.espn.com';
-// Cookies from env vars, or from a gitignored .env at the repo root (ESPN_S2=..., ESPN_SWID={...})
-try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env: env vars only */ }
-const ESPN_S2 = process.env.ESPN_S2;
-const SWID = process.env.ESPN_SWID;
 
 const AUSTIN = 10;
 const OPPONENTS = [2, 6, 3]; // Alec (seed 2), Aidan (seed 3), Michael Eaton (seed 4)
@@ -37,6 +38,10 @@ const SIMS = 20000;
 const SEED = Number(process.argv[2]) || 2026;
 const TIEBREAK_GAP = 0.03;
 const INACTIVES_LEAD_MS = 90 * 60 * 1000; // game-time decisions are known ~90 min before kickoff
+const GAME_LENGTH_MS = 4 * 60 * 60 * 1000; // a game is treated as final this long after kickoff
+// The run's clock: decides which games have kicked off. Pin it with FORECAST_AS_OF to repeat a run.
+const NOW = process.env.FORECAST_AS_OF ? Date.parse(process.env.FORECAST_AS_OF) : Date.now();
+if (Number.isNaN(NOW)) throw new Error(`FORECAST_AS_OF is not a date: ${process.env.FORECAST_AS_OF}`);
 
 // Model knobs (agreed in the planning session)
 const W_SEASON = 0.6;
@@ -75,11 +80,6 @@ const SLOT_NAMES = {
 // Fill single-position slots before combo/flex slots
 const SLOT_ORDER = [0, 2, 4, 6, 8, 9, 10, 12, 13, 16, 17, 18, 19, 5, 3, 11, 14, 23, 7, 15];
 
-if (!ESPN_S2 || !SWID) {
-  console.error('Set ESPN_S2 and ESPN_SWID env vars (league cookies).');
-  process.exit(1);
-}
-
 // ---------- HTTP ----------
 
 function get(apiPath, filter) {
@@ -101,35 +101,6 @@ function get(apiPath, filter) {
 }
 
 const leaguePath = (q) => `/apis/v3/games/ffl/seasons/${SEASON}/segments/0/leagues/${LEAGUE_ID}?${q}`;
-
-// ---------- Stats helpers ----------
-
-const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
-const sd = (a) => {
-  if (a.length < 2) return 0;
-  const m = mean(a);
-  return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1));
-};
-const round1 = (x) => Math.round(x * 10) / 10;
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function normalSampler(rand) {
-  return () => {
-    let u = 0;
-    while (u === 0) u = rand();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
-  };
-}
 
 // ---------- Main ----------
 
@@ -185,6 +156,14 @@ async function main() {
     };
   }
   const rosterIds = Object.values(teams).flatMap((t) => t.roster.map((p) => p.id));
+  // A misspelled name in the manual settings would otherwise be ignored silently
+  const rosterNames = new Set(Object.values(teams).flatMap((t) => t.roster.map((p) => p.name)));
+  const settingNames = [
+    ...Object.keys(PLAY_PROB_OVERRIDES),
+    ...Object.entries(CONDITIONAL_BACKUPS).flatMap(([name, byWeek]) => [name, ...Object.values(byWeek).map((cb) => cb.name)]),
+  ];
+  const unknown = unknownNames(settingNames, rosterNames);
+  if (unknown.length) throw new Error(`Not on any forecast team's roster (check PLAY_PROB_OVERRIDES / CONDITIONAL_BACKUPS): ${unknown.join(', ')}`);
 
   // ESPN injury details: expected return date and out-for-season flag (kona_playercard view)
   const cards = await get(leaguePath(`view=kona_playercard&scoringPeriodId=${CURRENT_WEEK}`), { players: { filterIds: { value: rosterIds } } });
@@ -244,7 +223,7 @@ async function main() {
         for (const e of entries) {
           const p = e.playerPoolEntry.player;
           const a = e.playerPoolEntry.appliedStatTotal || 0;
-          const pr = (p.stats || []).find((s) => s.statSourceId === 1 && s.scoringPeriodId === wk);
+          const pr = (p.stats || []).find((s) => s.statSourceId === 1 && s.scoringPeriodId === wk && s.seasonId === SEASON && s.statSplitTypeId === 1);
           actual += a;
           projected += pr ? pr.appliedTotal : 0;
           if (!OFFENSE_POS[p.defaultPositionId]) { defActual += a; defProjected += pr ? pr.appliedTotal : 0; }
@@ -294,34 +273,26 @@ async function main() {
   }
 
   // ---------- Player projections per week ----------
+  const inProgress = new Set(); // players whose CURRENT_WEEK game has kicked off but is not yet final
   function playerWeek(p, wk) {
     const w = weekly[p.id] || { actual: {}, proj: {} };
     const pro = proTeams[p.proTeamId];
     const onBye = !pro || pro.bye === wk || !pro.opp[wk];
     const espn = w.proj[wk] || 0;
     const status = p.injuryStatus;
-    let playProb = status in PLAY_PROB ? PLAY_PROB[status] : 1;
-    if (wk > CURRENT_WEEK) {
-      // Status is for CURRENT_WEEK. Later weeks: injured players are 90% once back, per ESPN's return date
-      // A 0 projection means out for offense; for HC/K/D/ST/IDP it can be a real projection (Panthers HC, wk 15)
-      if (espn <= 0 && (OFFENSE_POS[p.posId] || playProb < 1)) playProb = 0;
-      else if (playProb < 1) playProb = p.returnDate || playProb > 0 ? 0.9 : 0; // OUT/IR with no return date stays out
-    }
-    if (p.onIR && espn <= 0) playProb = 0;
-    // Not back yet: ESPN's expected return date is after this week's game
+    const pos = OFFENSE_POS[p.posId];
     const gameDate = pro && pro.gameDate[wk];
-    if (p.returnDate && gameDate && p.returnDate > gameDate) playProb = 0;
-    if (p.outForSeason) playProb = 0;
     const override = (PLAY_PROB_OVERRIDES[p.name] || {})[wk];
-    if (override !== undefined) playProb = override;
-    if (onBye) playProb = 0;
+    let playProb = playProbability({
+      status, statusProb: PLAY_PROB, wk, currentWeek: CURRENT_WEEK, espn, offense: !!pos, onIR: p.onIR,
+      returnDate: p.returnDate, gameDate, outForSeason: p.outForSeason, override, onBye,
+    });
 
     // Games played in finished weeks. ESPN logs a 0.0 for weeks a rostered player was ruled out
     // (e.g. Kenneth Walker, weeks 10-12); a 0 with a 0 projection is a missed game, not a dud.
     const games = Object.entries(w.actual)
       .filter(([k, v]) => Number(k) < CURRENT_WEEK && !(v === 0 && !(w.proj[k] > 0)))
       .sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v);
-    const pos = OFFENSE_POS[p.posId];
     const oppId = pro && pro.opp[wk];
     let mu, sigma, matchup = null, seasonPPG = null, last4PPG = null;
 
@@ -329,21 +300,32 @@ async function main() {
       seasonPPG = mean(games);
       last4PPG = mean(games.slice(-4));
       matchup = oppId && dvp[pos][oppId] ? dvp[pos][oppId] : { rank: null, mult: 1, avg: null };
-      if (games.length >= 2) {
-        const form = W_SEASON * seasonPPG + W_LAST4 * last4PPG;
-        mu = W_ESPN * espn + (1 - W_ESPN) * form * matchup.mult;
-      } else {
-        mu = espn; // too few games for form; ESPN's projection already accounts for the matchup
-      }
+      // ESPN projects 0 for a player it lists as out; if an override says he may play, that 0 is not a forecast
+      mu = offenseMean({ espn, games, mult: matchup.mult, wSeason: W_SEASON, wLast4: W_LAST4, wEspn: W_ESPN, espnIsForecast: !(espn <= 0 && override > 0) });
       sigma = Math.max(sd(games), MIN_CV * mu);
     } else {
       mu = espn; // light treatment: ESPN projection only; variance handled at team level
       sigma = 0;
     }
+
+    // This week's game already over: his score is known. sigmaFull keeps the spread he would have had,
+    // so the team's spread target can be scaled down to the players still to play.
+    const sigmaFull = sigma;
+    let locked = false;
+    if (wk === CURRENT_WEEK && gameDate && gameDate <= NOW) {
+      if (gameDate + GAME_LENGTH_MS <= NOW) {
+        locked = true;
+        mu = w.actual[wk] || 0;
+        sigma = 0;
+        playProb = 1;
+      } else {
+        inProgress.add(p.name);
+      }
+    }
     return {
       id: p.id, name: p.name, pos: pos || 'IDP/K/DST', offense: !!pos, proTeam: abbrev(p.proTeamId),
       opp: onBye ? 'BYE' : abbrev(oppId), onBye, status, playProb,
-      espn: round1(espn), mu: Math.max(0, mu), sigma,
+      espn: round1(espn), mu: locked ? mu : Math.max(0, mu), sigma, sigmaFull, locked,
       seasonPPG: seasonPPG === null ? null : round1(seasonPPG),
       last4PPG: last4PPG === null ? null : round1(last4PPG),
       dvpRank: matchup && !onBye ? matchup.rank : null,
@@ -355,7 +337,6 @@ async function main() {
   // Can bench player x fill in for starter s? Only if x's game hasn't started when s is ruled out:
   // a known absence (playProb 0) can be swapped any time before x kicks off; a game-time decision
   // is known ~90 min before s's kickoff, so x must not kick off before then.
-  const NOW = Date.now();
   const canSubIn = (s, x) => x.gameDate > NOW && (s.playProb <= 0 || !s.gameDate || x.gameDate >= s.gameDate - INACTIVES_LEAD_MS);
 
   // Best lineup on expected value; each starter gets the best unused bench backup for his slot
@@ -364,6 +345,9 @@ async function main() {
     const ev = (x) => x.mu * x.playProb;
     const used = new Set();
     const starters = [];
+    if (!SET_LINEUP_WEEKS.includes(wk) && players.some((x) => x.locked)) {
+      throw new Error(`Week ${wk} has finished games: add it to SET_LINEUP_WEEKS so the lineups actually played are used`);
+    }
     if (SET_LINEUP_WEEKS.includes(wk)) {
       // Actual ESPN lineup, plus any expected swaps
       const byName = Object.fromEntries(players.map((x) => [x.name, x]));
@@ -407,7 +391,7 @@ async function main() {
         const mu = cb.mu ?? form * (x.mult || 1);
         const cand = { id: x.id, name: x.name, mu, sigma: Math.max(x.sigma, MIN_CV * mu), offense: true, playProb: cb.playProb, conditional: true };
         console.log(`  Conditional backup for ${s.name} wk${wk}: ${x.name} mu ${round1(mu)} (season ${x.seasonPPG}, last4 ${x.last4PPG}, mult ${x.mult}) vs default ${backup ? backup.name + ' ' + round1(backup.mu * backup.playProb) : 'none'}`);
-        if (!used.has(x.id) && (!backup || mu * cb.playProb > backup.mu * backup.playProb)) backup = cand;
+        if (!used.has(x.id) && !backupsUsed.has(x.id) && (!backup || mu * cb.playProb > backup.mu * backup.playProb)) backup = cand;
       }
       if (backup) { backupsUsed.add(backup.id); s.backup = backup; }
     }
@@ -415,12 +399,16 @@ async function main() {
     const off = starters.filter((s) => !s.empty && s.offense);
     const def = starters.filter((s) => !s.empty && !s.offense);
     const expected = (s) => s.mu * s.playProb + (s.backup ? s.backup.mu * s.backup.playProb * (1 - s.playProb) : 0);
+    const defProj = def.reduce((a, s) => a + s.espn, 0);
+    const defOpenShare = defProj > 0 ? def.filter((s) => !s.locked).reduce((a, s) => a + s.espn, 0) / defProj : 1;
     return {
       week: wk,
       starters,
       offenseMu: off.reduce((a, s) => a + expected(s), 0),
       defenseMu: def.reduce((a, s) => a + expected(s), 0),
-      defenseSigma: sd(h.defMisses),
+      defenseSigma: sd(h.defMisses) * Math.sqrt(Math.max(0, defOpenShare)),
+      defenseSigmaFull: sd(h.defMisses),
+      lockedCount: starters.filter((s) => s.locked).length,
       bench: players.filter((x) => !used.has(x.id)),
     };
   }
@@ -445,8 +433,10 @@ async function main() {
     }
     return base + k * noise;
   }
-  // Spread of the performance noise alone, with the projected starters all playing
+  // Spread of the performance noise alone, with the projected starters all playing.
+  // noiseSD: players still to play; fullNoiseSD: the whole lineup, as if no game had been played yet.
   const noiseSD = (lu) => Math.sqrt(lu.defenseSigma ** 2 + lu.starters.filter((s) => !s.empty && s.offense).reduce((a, s) => a + s.sigma ** 2, 0));
+  const fullNoiseSD = (lu) => Math.sqrt(lu.defenseSigmaFull ** 2 + lu.starters.filter((s) => !s.empty && s.offense).reduce((a, s) => a + s.sigmaFull ** 2, 0));
   // Variance from who plays: each offensive slot scores the starter's mean, the backup's, or 0
   const injuryVar = (lu) => lu.starters.filter((s) => !s.empty && s.offense).reduce((a, s) => {
     const pB = s.backup ? (1 - s.playProb) * s.backup.playProb : 0;
@@ -469,7 +459,9 @@ async function main() {
         if (final !== undefined) { for (let i = 0; i < SIMS; i++) out[id][i] += final; continue; } // week already played
         const raw = noiseSD(lineups[id][wk]);
         rawSpread[`${id}-${wk}`] = raw;
-        const k = raw > 0 ? Math.sqrt(Math.max(0, spreadTarget[id] ** 2 - injuryVar(lineups[id][wk]))) / raw : 1;
+        // The target covers a whole week; with some games final only the remaining share of it applies
+        const openShare = raw > 0 ? (raw / fullNoiseSD(lineups[id][wk])) ** 2 : 0;
+        const k = raw > 0 ? Math.sqrt(Math.max(0, spreadTarget[id] ** 2 * openShare - injuryVar(lineups[id][wk]))) / raw : 1;
         for (let i = 0; i < SIMS; i++) out[id][i] += drawWeek(lineups[id][wk], k);
       }
     }
@@ -524,7 +516,8 @@ async function main() {
       const lu = lineups[id][wk];
       for (const p of t.roster) {
         const pw = playerWeek(p, wk);
-        if (!pw.onBye) continue;
+        const proTeam = proTeams[p.proTeamId];
+        if (!pw.onBye || !proTeam || !Object.keys(proTeam.opp).length) continue; // no pro team: unsigned, not on bye
         if (pw.offense && (pw.seasonPPG || 0) >= 8) factors.byes.push(`${p.name} (wk ${wk}, ${pw.seasonPPG} PPG)`);
         if (!pw.offense) {
           // Would he start otherwise? Use his projection in the other round 1 week.
@@ -581,17 +574,22 @@ async function main() {
     setWeeks.length && `Week ${setWeeks.join(', ')} uses each team's actual ESPN lineup${swaps.length ? ` (expected changes: ${swaps.join('; ')})` : ''}.`,
     bestWeeks.length && `Week ${bestWeeks.join(', ')} uses each team's best projected lineup from its current roster.`,
   ].filter(Boolean).join(' ');
+  const lockedStarters = TEAMS.reduce((a, id) => a + (lineups[id][CURRENT_WEEK] ? lineups[id][CURRENT_WEEK].lockedCount : 0), 0);
+  if (inProgress.size) console.warn(`\nWARNING: week ${CURRENT_WEEK} games in progress for ${[...inProgress].join(', ')}: treated as not yet played. Rerun when they are final.`);
 
   const output = {
-    generatedAt: new Date().toISOString(),
+    generatedAt: new Date(NOW).toISOString(),
     season: SEASON,
     round: { name: 'Round 1', weeks: ROUND1 },
+    tiebreakWeeks: ROUND2,
     sims: SIMS,
     seed: SEED,
     assumptions: [
       `Objective: maximize the chance Austin wins round 1 (weeks ${ROUND1.join(' + ')} combined).`,
-      `Weeks ${ROUND2.join('-')} are only a tiebreaker, used if the top two win chances are within ${TIEBREAK_GAP * 100} points.`,
+      `Weeks ${ROUND2.join('-')} are only a tiebreaker, used if the top two win chances are within ${TIEBREAK_GAP * 100} percentage points.`,
       lineupText,
+      lockedStarters > 0 && `Week ${CURRENT_WEEK} is under way: ${lockedStarters} starters whose games are finished count at their actual scores, and each team's spread covers only the players still to play.`,
+      inProgress.size > 0 && `Games in progress when this ran are treated as not yet played (${[...inProgress].join(', ')}).`,
       `Offense: ${pctText(W_ESPN)} ESPN projection, ${pctText(1 - W_ESPN)} recent form (${pctText(W_SEASON)} season PPG, ${pctText(W_LAST4)} last-4 PPG) times a matchup multiplier. Players with fewer than 2 games: ESPN projection only.`,
       `Matchup multiplier: fantasy points the opposing defense allowed to that position in weeks 1-${CURRENT_WEEK - 1}, pulled ${MATCHUP_SHRINK === 0.5 ? 'halfway' : pctText(MATCHUP_SHRINK)} toward league average.`,
       'Defenders, K, D/ST, P and HC: ESPN projection only, with the spread of the team\'s misses against ESPN\'s projections on those slots.',
@@ -640,7 +638,7 @@ async function main() {
     })),
   };
 
-  const outPath = path.join(__dirname, '..', 'public', 'fantasy-playoff-forecast-2026.json');
+  const outPath = process.env.FORECAST_OUT || path.join(__dirname, '..', 'public', 'fantasy-playoff-forecast-2026.json');
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
 
   console.log('\nRound 1 (weeks 14+15)');

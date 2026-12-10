@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T21:16:22.347Z",
+  "generatedAt": "2026-12-10T21:31:12.769Z",
   "season": 2026,
   "round": {
     "name": "Round 1",
@@ -8,11 +8,15 @@
       15
     ]
   },
+  "tiebreakWeeks": [
+    16,
+    17
+  ],
   "sims": 20000,
   "seed": 2026,
   "assumptions": [
     "Objective: maximize the chance Austin wins round 1 (weeks 14 + 15 combined).",
-    "Weeks 16-17 are only a tiebreaker, used if the top two win chances are within 3 points.",
+    "Weeks 16-17 are only a tiebreaker, used if the top two win chances are within 3 percentage points.",
     "Week 14 uses each team's actual ESPN lineup. Week 15 uses each team's best projected lineup from its current roster.",
     "Offense: 50% ESPN projection, 50% recent form (60% season PPG, 40% last-4 PPG) times a matchup multiplier. Players with fewer than 2 games: ESPN projection only.",
     "Matchup multiplier: fantasy points the opposing defense allowed to that position in weeks 1-13, pulled halfway toward league average.",
@@ -38,12 +42,12 @@
       "otherSemi": {
         "teamA": 2,
         "teamB": 6,
-        "pTeamAWins": 0.5544,
+        "pTeamAWins": 0.55425,
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Aidan O'Brien"
       },
-      "round2WinProbIfAdvance": 0.5750278,
-      "titleProb": 0.41528507715999996,
+      "round2WinProbIfAdvance": 0.5750494375,
+      "titleProb": 0.4153007037625,
       "owner": "Michael Eaton"
     },
     {
@@ -52,17 +56,17 @@
       "otherSemi": {
         "teamA": 2,
         "teamB": 3,
-        "pTeamAWins": 0.66585,
+        "pTeamAWins": 0.666,
         "teamAOwner": "Alec Greaney",
         "teamBOwner": "Michael Eaton"
       },
-      "round2WinProbIfAdvance": 0.5692095425,
-      "titleProb": 0.35831740700375,
+      "round2WinProbIfAdvance": 0.5691833000000001,
+      "titleProb": 0.35830088735,
       "owner": "Aidan O'Brien"
     },
     {
       "teamId": 2,
-      "winProb": 0.57285,
+      "winProb": 0.57275,
       "otherSemi": {
         "teamA": 6,
         "teamB": 3,
@@ -71,7 +75,7 @@
         "teamBOwner": "Michael Eaton"
       },
       "round2WinProbIfAdvance": 0.6663881650000001,
-      "titleProb": 0.38174046032025005,
+      "titleProb": 0.38167382150375,
       "owner": "Alec Greaney"
     }
   ],
@@ -1063,7 +1067,7 @@
       "spreadTarget": 29.4,
       "modelSpreadByWeek": {
         "14": 28.9,
-        "15": 28.8,
+        "15": 28.9,
         "16": 28.1,
         "17": 28.2
       },
@@ -1085,31 +1089,31 @@
           0,
           0.01,
           0.03,
-          0.05,
+          0.04,
           0.1,
           0.24,
           0.5,
-          0.73,
-          1.29,
-          2.27,
-          3.38,
-          4.31,
-          5.83,
-          7.52,
-          8.14,
-          9.45,
-          9.67,
-          9.57,
-          8.54,
-          7.59,
+          0.74,
+          1.26,
+          2.29,
+          3.35,
+          4.36,
+          5.79,
+          7.53,
+          8.12,
+          9.5,
+          9.59,
+          9.59,
+          8.58,
+          7.58,
           6.32,
-          5,
-          3.52,
-          2.43,
-          1.44,
+          4.97,
+          3.54,
+          2.46,
+          1.43,
           1.02,
-          0.52,
-          0.31,
+          0.51,
+          0.32,
           0.14,
           0.09,
           0.04,
@@ -1492,18 +1496,18 @@
           "starters": [
             {
               "slot": "QB",
-              "name": "Caleb Williams",
+              "name": "Jayden Daniels",
               "pos": "QB",
-              "proTeam": "CHI",
-              "opp": "BUF",
+              "proTeam": "WSH",
+              "opp": "ATL",
               "status": "ACTIVE",
               "playProb": 1,
-              "espn": 18.8,
+              "espn": 22.3,
               "expected": 19.4,
-              "dvpRank": 9,
-              "mult": 0.94,
-              "seasonPPG": 21.4,
-              "last4PPG": 21,
+              "dvpRank": 23,
+              "mult": 1.04,
+              "seasonPPG": 17.9,
+              "last4PPG": 13,
               "backup": null
             },
             {
@@ -1851,7 +1855,6 @@
         "injuries": [
           "Kyren Williams: questionable (13.6 PPG)",
           "Parker Washington: questionable (13.9 PPG)",
-          "Jayden Daniels: questionable (17.9 PPG)",
           "Brock Bowers: questionable (15.6 PPG)",
           "Denzel Boston: questionable (8.7 PPG)"
         ],

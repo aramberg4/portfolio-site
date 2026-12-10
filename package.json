@@ -12,6 +12,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "test": "node --test \"scripts/**/*.test.js\"",
     "build": "vite build",
     "build:local": "vite build",
     "build:without-data": "vite build",
