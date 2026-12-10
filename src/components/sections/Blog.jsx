@@ -5,6 +5,16 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 // redirects — use plain <a> tags, not react-router Links.
 const posts = [
   {
+    id: 8,
+    series: 'Fantasy Football · Field Notes',
+    date: '2026-12-10',
+    title: 'As the 1 seed I got to pick my playoff opponent. We simulated round 1 20,000 times to choose.',
+    description:
+      'ESPN projections blended with form and matchups, byes, practice-report injury odds, and a Monte Carlo calibrated to how far ESPN actually misses. The pick: Michael Eaton, at a 72.4% chance of winning round 1, against 62.8% for Aidan and 51.5% for Alec. Plus the Kenneth Walker bug that nearly picked the wrong team.',
+    url: '/fantasy-playoff-pick',
+    tags: ['Fantasy Football', 'Forecasting', 'Data Analysis']
+  },
+  {
     id: 7,
     series: 'Polywatch · Field Notes',
     date: '2026-10-23',

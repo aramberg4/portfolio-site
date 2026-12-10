@@ -61,7 +61,7 @@ const CONDITIONAL_BACKUPS = {
 const SET_LINEUP_WEEKS = [14];
 // Expected lineup changes not yet made in ESPN, by team id: { out: player benched, in: player started in his slot }.
 const LINEUP_SWAPS = {
-  6: [{ out: 'Makai Lemon', in: 'Pat Bryant' }], // Aidan paid $102 FAAB for Bryant; expected to start him
+  // 6: [{ out: 'Makai Lemon', in: 'Pat Bryant' }], // no longer needed: Aidan set Bryant himself (Dec 10)
 };
 
 const OFFENSE_POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE' };
@@ -351,6 +351,7 @@ async function main() {
       const slotOf = Object.fromEntries(team.roster.map((p) => [p.id, p.lineupSlotId]));
       for (const sw of LINEUP_SWAPS[team.id] || []) {
         if (!byName[sw.out] || !byName[sw.in]) throw new Error(`Lineup swap players not on team ${team.id}: ${sw.out} / ${sw.in}`);
+        if (![20, 21].includes(slotOf[byName[sw.in].id])) continue; // already starting: swap would bench him
         slotOf[byName[sw.in].id] = slotOf[byName[sw.out].id];
         slotOf[byName[sw.out].id] = 20;
       }

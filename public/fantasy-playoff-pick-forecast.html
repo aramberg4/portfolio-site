@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>As the 1 seed I got to pick my playoff opponent. We simulated round 1 20,000 times to choose. | Fantasy Football Field Notes</title>
+<meta name="description" content="How we picked a fantasy playoff opponent: ESPN projections blended with form and matchups, injury and bye modeling, and a Monte Carlo calibrated to how far ESPN's projections actually miss. The pick was Michael Eaton, at a 72.4% chance of winning round 1.">
+<meta property="og:title" content="As the 1 seed I got to pick my playoff opponent. We simulated round 1 20,000 times to choose.">
+<meta property="og:description" content="ESPN projections, form, matchups, byes and injuries, run through 20,000 simulated two-week rounds. Win chances: Eaton 72.4%, Aidan 62.8%, Alec 51.5%. Plus the bug that nearly picked the wrong team.">
+<meta property="og:type" content="article">
+<link rel="icon" href="/favicon.ico">
+<style>* { box-sizing: border-box; }</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground: #FAFAF8;
+    --ink: #1D2126;
+    --muted: #5C6B70;
+    --faint: #E3E7E5;
+    --accent: #059669;
+    --pos: #059669;
+    --neg: #C2453A;
+    --card: #F0F3F1;
+    --alt: #7C6AC4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #14181B;
+      --ink: #E7E9E4;
+      --muted: #93A1A6;
+      --faint: #2A3134;
+      --accent: #16A97C;
+      --pos: #16A97C;
+      --neg: #E06055;
+      --card: #1B2124;
+      --alt: #A796E8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #14181B; --ink: #E7E9E4; --muted: #93A1A6; --faint: #2A3134;
+    --accent: #16A97C; --pos: #16A97C; --neg: #E06055; --card: #1B2124; --alt: #A796E8;
+  }
+  :root[data-theme="light"] {
+    --ground: #FAFAF8; --ink: #1D2126; --muted: #5C6B70; --faint: #E3E7E5;
+    --accent: #059669; --pos: #059669; --neg: #C2453A; --card: #F0F3F1; --alt: #7C6AC4;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.62;
+    font-size: 1.0625rem;
+    margin: 0;
+    padding: 0 1.25rem;
+  }
+  .mono, .stat, table, figcaption, .bar-label, .eyebrow, .rulecard h3, .legend, .tooltip {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  article { max-width: 68ch; margin: 0 auto; padding: 3.5rem 0 5rem; }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 1.1rem;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.14; font-weight: 600;
+    letter-spacing: -0.01em; margin: 0 0 0.9rem; text-wrap: balance;
+  }
+  .dek { font-size: 1.15rem; color: var(--muted); font-style: italic; margin: 0 0 2.4rem; text-wrap: balance; }
+  h2 {
+    font-size: 1.35rem; font-weight: 600; margin: 2.8rem 0 0.8rem;
+    letter-spacing: -0.005em; text-wrap: balance;
+  }
+  p { margin: 0 0 1.1rem; }
+  a { color: var(--accent); }
+  strong { font-weight: 600; }
+
+  .stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 2.5rem; }
+  .stat {
+    flex: 1 1 10rem; background: var(--card); border-radius: 6px;
+    padding: 0.9rem 1rem 0.8rem; border-top: 2px solid var(--accent);
+  }
+  .stat .n { font-size: 1.75rem; font-weight: 700; line-height: 1.1; display: block; }
+  .stat .n.neg { color: var(--neg); }
+  .stat .l { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-top: 0.35rem; }
+
+  figure { margin: 1.8rem 0 2rem; }
+  figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.7rem; line-height: 1.5; }
+  .barchart { display: flex; flex-direction: column; gap: 0.55rem; }
+  .barrow { display: grid; grid-template-columns: 12.5rem 1fr; gap: 0.7rem; align-items: center; }
+  .bar-label { font-size: 0.78rem; color: var(--ink); text-align: right; line-height: 1.3; }
+  .bar-track { position: relative; height: 22px; }
+  .bar { position: absolute; top: 2px; height: 18px; border-radius: 0 4px 4px 0; }
+  .bar-val {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    .barrow { grid-template-columns: 1fr; gap: 0.15rem; }
+    .bar-label { text-align: left; }
+  }
+
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-wrap .gridline { stroke: var(--faint); stroke-width: 1; }
+  .chart-wrap .axis-label {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px; fill: var(--muted);
+  }
+  .tooltip {
+    position: absolute; pointer-events: none; display: none;
+    background: var(--card); border: 1px solid var(--faint); border-radius: 5px;
+    padding: 0.4rem 0.6rem; font-size: 0.72rem; line-height: 1.5; white-space: nowrap; z-index: 2;
+  }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); margin-top: 0.5rem; }
+  .legend .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 0.4rem; border-radius: 2px; }
+
+  .tablewrap { overflow-x: auto; margin: 1.4rem 0 1.8rem; }
+  table { border-collapse: collapse; font-size: 0.82rem; width: 100%; min-width: 34rem; }
+  th { text-align: left; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; padding: 0.45rem 0.9rem 0.45rem 0; border-bottom: 1px solid var(--faint); }
+  td { padding: 0.42rem 0.9rem 0.42rem 0; border-bottom: 1px solid var(--faint); }
+  td.num, th.num { text-align: right; }
+  td .neg { color: var(--neg); font-weight: 600; }
+  td .pos { color: var(--pos); font-weight: 600; }
+  tr.hl td { background: var(--card); }
+
+  .rulecards { display: grid; gap: 0.75rem; margin: 1.5rem 0 1.8rem; }
+  .rulecard { background: var(--card); border-radius: 6px; padding: 0.95rem 1.1rem; }
+  .rulecard h3 { font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.4rem; font-weight: 600; }
+  .rulecard p { font-size: 0.95rem; margin: 0; color: var(--ink); }
+
+  .verdict { font-size: 0.95rem; background: var(--card); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.75rem 1rem; margin: 1.2rem 0 1.6rem; }
+  .verdict .vl { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.25rem; font-weight: 600; }
+
+  ul { padding-left: 1.2rem; margin: 0 0 1.3rem; }
+  li { margin: 0 0 0.55rem; }
+
+  .foot { margin-top: 3.2rem; padding-top: 1.4rem; border-top: 1px solid var(--faint); font-size: 0.85rem; color: var(--muted); }
+</style>
+<article>
+  <p class="eyebrow">Fantasy Football · Field Notes · 2026-12-10</p>
+  <h1>As the 1 seed I got to pick my playoff opponent. We simulated round 1 20,000 times to choose.</h1>
+  <p class="dek">Our league lets the top seed choose who it plays in round 1. We built a model from ESPN's projections, recent form, matchups, byes and injury reports, then calibrated its randomness to how far ESPN's projections actually miss. It picked Michael Eaton: a 72.4% chance of winning, against 62.8% for Aidan and only 51.5% for Alec.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="n">72.4%</span><span class="l">Win chance vs Eaton · the pick</span></div>
+    <div class="stat"><span class="n">20,000</span><span class="l">Simulated two-week rounds</span></div>
+    <div class="stat"><span class="n">±29</span><span class="l">ESPN's typical team-week miss</span></div>
+    <div class="stat"><span class="n">1</span><span class="l">Bug that nearly picked the wrong team</span></div>
+  </div>
+
+  <h2>The decision</h2>
+  <p>League 26867 plays a four-team playoff in two-week rounds. Round 1 is the combined score of weeks 14 and 15; round 2 is weeks 16 and 17. As the 1 seed, I pick my round 1 opponent from the other three playoff teams, and the pick is due before Thursday Night Football kicks off in week 14.</p>
+  <p>The three choices were close on paper. <strong>Alec</strong> (seed 2) led the league in points for through 13 weeks, 3,105 to my 3,088, then faded to 192 and 176 in weeks 12 and 13. <strong>Aidan</strong> (seed 3) took over team 6 this season. <strong>Michael Eaton</strong> (seed 4) has the widest week-to-week range of the four playoff teams, from 169 to 296.</p>
+  <p>We set the objective before building anything: <strong>maximize my chance of winning round 1</strong>. Round 2 only counts as a tiebreaker if two opponents come out within 3 percentage points of each other. A lot changes in two weeks — rosters, injuries — so the round you can see best gets the weight.</p>
+
+  <h2>Step one: how good are ESPN's projections?</h2>
+  <p>Any forecast like this starts from ESPN's weekly projections, so the first job was to grade them. We pulled every box score for weeks 1–13, whole league, and compared each team's projected total to what it actually scored.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Team-week projections, weeks 1–13</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>Average miss (absolute)</td><td class="num">23.8 pts</td></tr>
+        <tr class="hl"><td>Standard deviation of the miss</td><td class="num">29.2 pts</td></tr>
+        <tr><td>Average bias (ESPN too high)</td><td class="num">+3.5 pts</td></tr>
+        <tr><td>Correlation, projected vs actual</td><td class="num">0.42</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>A typical team-week lands within about ±29 points of ESPN's number, so over a two-week round the noise is roughly ±40. That's bigger than most of the gaps between our playoff teams, which is why this has to be a probability question and not a "who projects lower" question.</p>
+  <p>At the player level the picture was uneven. Projections track reality reasonably well for running backs, tight ends and defenders (correlations around 0.4–0.5), less well for quarterbacks (0.29), and barely at all for kickers (0.06) and team defenses (0.16).</p>
+  <p>We also backtested the "recent form" idea: does blending a player's season and last-4 averages into ESPN's projection predict better? <strong>No.</strong> ESPN alone had a mean absolute error of 6.19 points per player-week; a 50/50 blend with form had 6.25; form alone had 6.69. ESPN is already pricing in most of what form tells you. We kept the blend as a hedge on players ESPN is slow to adjust, but it isn't doing much work. A per-team "this owner always beats his projection" adjustment didn't survive the same test — team-level bias was within noise — so we removed it.</p>
+
+  <h2>Step two: a projection for every starter</h2>
+  <p>For each of the four teams, for weeks 14 and 15, the model builds a lineup and gives every starter an expected score.</p>
+
+  <div class="rulecards">
+    <div class="rulecard"><h3>Lineups</h3><p>Week 14 uses each team's actual set lineup in ESPN, including Pat Bryant, whom Aidan picked up for $102 of FAAB and started. Week 15 uses each team's best projected lineup from its current roster.</p></div>
+    <div class="rulecard"><h3>Offense (QB/RB/WR/TE)</h3><p>Expected points = 50% ESPN projection + 50% form, where form is 60% season average + 40% last-4 average, times a matchup multiplier.</p></div>
+    <div class="rulecard"><h3>Matchups</h3><p>Fantasy points each NFL defense allowed to each position over weeks 1–13, ranked 1–32. The multiplier is that defense's average over the league average, pulled halfway back to 1.0. Justin Jefferson against New England (#29 vs WRs) gets ×1.10; Jameson Williams against Tennessee (#32) gets ×1.18.</p></div>
+    <div class="rulecard"><h3>Defenders, K, D/ST, P, HC</h3><p>ESPN's projection only. With kicker and D/ST correlations under 0.2, there's no signal worth modeling beyond the projection; their randomness is handled as one block per team.</p></div>
+    <div class="rulecard"><h3>Byes</h3><p>A player on bye scores 0. That cost Aidan Trey McBride and Javonte Williams in week 14, me Dak Prescott, and Eaton Tyler Allgeier.</p></div>
+  </div>
+
+  <h2>Step three: who actually plays</h2>
+  <p>Injuries mattered more than any matchup. Each starter gets a chance of playing:</p>
+  <ul>
+    <li><strong>Questionable</strong> 70%, <strong>doubtful</strong> 25%, <strong>out / IR</strong> 0%, by default.</li>
+    <li><strong>Practice reports override the default.</strong> Jahmyr Gibbs (low ankle sprain, sat out Wednesday) dropped to 45%. Tee Higgins (hamstring, limited Wednesday) to 60%. Matthew Stafford (full practice) to 100%. Davante Adams to 20% for week 15, after Sean McVay said his IR practice window wouldn't open in week 14.</li>
+    <li><strong>Return dates.</strong> ESPN's player cards carry an expected return date and an out-for-season flag. A player whose return date falls after that week's game scores 0; once back, he's 90%.</li>
+    <li><strong>Backups.</strong> When a starter sits, the best healthy bench player eligible for that slot plays instead. Gibbs's fill-in is Tony Pollard. We also modeled a correlated backup: the Lions said they'd activate Isiah Pacheco if Gibbs can't go, and Pacheco is on my bench. He only plays if Gibbs sits. (At about 10 projected points he still lost out to Pollard, so the hedge didn't change anything.)</li>
+  </ul>
+
+  <h2>Step four: 20,000 simulated rounds</h2>
+  <p>With a lineup and an expected score for every slot, the model plays the round 20,000 times. In each run it first draws who plays — a coin flip for every injured starter — and then draws a score for each player from a bell curve around his expected points. Each player's curve is as wide as his weekly scores were over weeks 1–13, but never narrower than 40% of his projection, so a steady player can't look falsely safe.</p>
+  <p>Adding up 22 independent curves doesn't automatically give the right spread for a team: real teammates' good and bad weeks partly cancel and partly don't. So the model rescales each team's performance noise to a target taken from the accuracy check: half that team's own ESPN miss this season, half the league's 29.2. Injury coin flips sit on top of that, unscaled.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Team</th><th class="num">ESPN miss SD, this team</th><th class="num">Raw model spread, wk 14</th><th class="num">Calibrated target</th></tr></thead>
+      <tbody>
+        <tr><td>Austin</td><td class="num">35.4</td><td class="num">27.9</td><td class="num">32.3</td></tr>
+        <tr><td>Alec</td><td class="num">29.7</td><td class="num">29.4</td><td class="num">29.4</td></tr>
+        <tr><td>Aidan</td><td class="num">22.5</td><td class="num">26.9</td><td class="num">25.8</td></tr>
+        <tr class="hl"><td>Michael Eaton</td><td class="num">34.7</td><td class="num">29.6</td><td class="num">32.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>As a check, the calibrated two-week spread comes out around ±40 points per team, which matches how far ESPN's two-week projections actually missed this season.</p>
+
+  <h2>The result</h2>
+  <figure>
+    <div class="chart-wrap" id="distchart">
+      <svg viewBox="0 0 660 270" role="img" aria-label="Distribution of simulated round 1 totals for each team"></svg>
+      <div class="tooltip" id="dist-tip"></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--ink)"></span>Austin · 478</span>
+      <span><span class="sw" style="background:var(--neg)"></span>Alec · 476</span>
+      <span><span class="sw" style="background:var(--alt)"></span>Aidan · 459</span>
+      <span><span class="sw" style="background:var(--accent)"></span>Eaton · 441</span>
+    </div>
+    <figcaption>Share of the 20,000 simulations in which each team's combined week 14 + 15 score landed in each 10-point bin. Legend values are the average. Hover for the share in each bin.</figcaption>
+  </figure>
+
+  <p>The averages say Eaton (441) is the weakest opponent and Aidan (459) the next. But the gap in win chances is smaller than the gap in averages, because the spreads differ. Aidan's scores are the tightest of the four teams; Eaton's are among the widest. As the favorite, I want an opponent who can't get hot — and Eaton's wider curve gives him more upset weeks, which eats into his 18-point disadvantage.</p>
+
+  <figure>
+    <div class="barchart">
+      <div class="barrow">
+        <span class="bar-label">vs Michael Eaton</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:72.4%; background:var(--accent)"></div><span class="bar-val" style="left:73.9%">72.4%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">vs Aidan</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:62.8%; background:var(--alt)"></div><span class="bar-val" style="left:64.3%">62.8%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">vs Alec</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:51.5%; background:var(--neg)"></div><span class="bar-val" style="left:53%">51.5%</span></div>
+      </div>
+    </div>
+    <figcaption>My chance of winning round 1 against each possible opponent: the share of the 20,000 simulations in which my two-week total beat theirs. Bars are drawn on a 0–100% scale.</figcaption>
+  </figure>
+
+  <p>Eaton beats Aidan by 9.6 points, well past the 3-point tiebreak margin, so round 2 didn't need to decide it. It points the same way anyway: picking Eaton also gives the best chance of winning the title, 40.8%, against 34.9% via Aidan and 34.5% via Alec.</p>
+  <p>Alec is the one to avoid, and that got clearer as the week went on. On Wednesday morning I was a 62% favorite against him. By that evening he'd moved Caleb Williams to active and put Brock Bowers and Parker Washington in his lineup, his projection climbed from 466 to 476, and the matchup became essentially a coin flip.</p>
+
+  <div class="verdict"><span class="vl">The pick</span>Michael Eaton. A 72.4% chance of winning round 1 and the best title odds of the three. The only thing that would have flipped it is a major Eaton starter ruled out after Thursday's deadline.</div>
+
+  <h2>The bug that almost picked Alec</h2>
+  <p>The first published version of this forecast recommended Alec. That looked wrong to me: Alec had the most points for in the league, and his late slump lined up with his best running back, Kenneth Walker, missing weeks 10 through 12. Walker was back and healthy.</p>
+  <p>The model was counting those missed weeks as games. ESPN logs a 0.0 for weeks a rostered player was ruled out, so Walker's last-4 average came out at <strong>4.4</strong> instead of <strong>17.5</strong>, and his season average at 16.9 instead of 22.6. The model saw a running back in a collapse, not one returning from injury. The fix: a zero with a zero projection is a missed game, not a bad game. With it, Alec's projection jumped and he stopped being the recommendation.</p>
+  <p>A bug that size this late shook my confidence, so we ran an independent code review of the whole model. It found three more problems worth fixing:</p>
+  <ul>
+    <li><strong>Backups had to be fully healthy.</strong> A questionable bench player could never fill in, so Alec's Caleb Williams had no backup even with Jayden Daniels on the bench.</li>
+    <li><strong>The spread calibration erased injury risk.</strong> Rescaling each team to a target spread was also shrinking the extra variance from coin-flip starters. Now only performance noise is rescaled.</li>
+    <li><strong>Injured players came back on a guess.</strong> Out or IR players were assumed to be 50/50 in later weeks if ESPN projected them at all. Now they follow ESPN's expected return date and out-for-season flag.</li>
+  </ul>
+
+  <h2>What the model doesn't do</h2>
+  <ul>
+    <li><strong>Scores are symmetric.</strong> Bell curves treat a 40-point boom and a −5 as equally likely; real fantasy scores skew toward big games. This affects every team alike, so it matters less for comparing opponents than for the absolute numbers.</li>
+    <li><strong>Teammates are independent.</strong> A quarterback and his receiver have a good day together; the model draws them separately.</li>
+    <li><strong>Rosters are frozen.</strong> Week 15 lineups come from today's rosters. Waiver pickups and new injuries before week 15 aren't in it.</li>
+    <li><strong>No matchups for defenders, kickers or D/ST.</strong> Their projections barely correlate with results, so we left them as ESPN has them.</li>
+  </ul>
+
+  <p class="foot">Data: ESPN fantasy API for league 26867 (rosters, set lineups, weekly actuals and projections, box scores for weeks 1–13, player injury cards and NFL schedules), pulled December 10, 2026, before week 14 kickoff. Practice-report overrides from team and beat reports on December 9. Simulation: 20,000 runs with a fixed seed, weeks drawn independently. The live forecast is on the <a href="/fantasy-football">fantasy football page</a> under Analytics.</p>
+</article>
+
+<script>
+(function () {
+  var START = 220, W = 10;
+  var H = {
+    a: [0.01,0,0,0,0,0,0,0,0,0.02,0.02,0.04,0.1,0.24,0.42,0.64,1.07,1.56,2.5,3.28,4.63,5.58,6.66,7.78,8.14,9.13,8.34,8.36,7.38,6.16,4.89,4.39,2.75,2.21,1.41,0.92,0.6,0.42,0.22,0.13,0.06,0.03,0.01,0.01],
+    l: [0,0,0,0,0,0,0,0.01,0.01,0.01,0.01,0.04,0.05,0.18,0.29,0.45,0.93,1.54,2.41,3.22,4.72,6.11,7.11,8.47,9,9.66,9.21,8.79,7.41,6.03,4.78,3.4,2.55,1.58,1.04,0.47,0.34,0.14,0.06,0.03,0.01,0.01,0.01,0],
+    d: [0,0,0,0,0,0,0,0,0.01,0.01,0.01,0.03,0.08,0.17,0.36,0.71,1.38,2.38,3.85,5.15,7.18,8.59,10.46,10.55,10.74,10.19,8.56,6.64,5,3.33,2.16,1.23,0.7,0.37,0.11,0.09,0.04,0,0,0.01,0,0,0,0],
+    e: [0,0.01,0,0,0.01,0.01,0.01,0.04,0.07,0.18,0.34,0.6,0.85,1.27,2,3.19,4.23,5.48,6.56,7.59,8.06,9.1,8.85,8.74,7.7,6.57,5.57,3.95,3.03,2.1,1.56,1.01,0.66,0.31,0.22,0.15,0.03,0.02,0.01,0,0.01,0,0,0]
+  };
+  var SERIES = [['a','Austin','var(--ink)'],['l','Alec','var(--neg)'],['d','Aidan','var(--alt)'],['e','Eaton','var(--accent)']];
+  var XMIN = 330, XMAX = 630, YMAX = 12;
+  var X0 = 46, X1 = 640, Y0 = 240, Y1 = 14;
+  var ns = 'http://www.w3.org/2000/svg';
+  var wrap = document.getElementById('distchart');
+  var svg = wrap.querySelector('svg');
+  var tip = document.getElementById('dist-tip');
+  function sx(v) { return X0 + (v - XMIN) / (XMAX - XMIN) * (X1 - X0); }
+  function sy(v) { return Y0 - v / YMAX * (Y0 - Y1); }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(ns, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  for (var y = 0; y <= YMAX; y += 3) {
+    el('line', { x1: X0, x2: X1, y1: sy(y), y2: sy(y), 'class': 'gridline' });
+    el('text', { x: X0 - 8, y: sy(y) + 3, 'text-anchor': 'end', 'class': 'axis-label' }, y + '%');
+  }
+  for (var x = 350; x <= 625; x += 50) {
+    el('text', { x: sx(x), y: Y0 + 18, 'text-anchor': 'middle', 'class': 'axis-label' }, x);
+  }
+  el('text', { x: (X0 + X1) / 2, y: Y0 + 30, 'text-anchor': 'middle', 'class': 'axis-label' }, 'round 1 points (weeks 14 + 15)');
+  SERIES.forEach(function (s) {
+    var pts = H[s[0]].map(function (v, i) { return [START + i * W + W / 2, v]; })
+      .filter(function (p) { return p[0] >= XMIN && p[0] <= XMAX; });
+    el('path', { d: 'M' + pts.map(function (p) { return sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join('L'),
+      fill: 'none', stroke: s[2], 'stroke-width': 2, 'stroke-linejoin': 'round' }).style.stroke = s[2];
+  });
+  var cross = el('line', { y1: Y1, y2: Y0, 'class': 'gridline', visibility: 'hidden' });
+  function onMove(ev) {
+    var r = svg.getBoundingClientRect();
+    var vx = (ev.clientX - r.left) / r.width * 660;
+    if (vx < X0 || vx > X1) { onLeave(); return; }
+    var pts = XMIN + (vx - X0) / (X1 - X0) * (XMAX - XMIN);
+    var i = Math.min(Math.max(Math.floor((pts - START) / W), 0), H.a.length - 1);
+    var lo = START + i * W, cx = sx(lo + W / 2);
+    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+    tip.innerHTML = lo + '–' + (lo + W - 1) + ' pts<br>' + SERIES.map(function (s) {
+      return s[1] + ' <strong>' + H[s[0]][i].toFixed(1) + '%</strong>';
+    }).join('<br>');
+    tip.style.display = 'block';
+    var px = cx / 660 * r.width;
+    tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth - 4) + 'px';
+    tip.style.top = '14px';
+  }
+  function onLeave() { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); }
+  wrap.addEventListener('mousemove', onMove);
+  wrap.addEventListener('mouseleave', onLeave);
+})();
+</script>
+</body>
+</html>

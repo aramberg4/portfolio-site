@@ -41,6 +41,11 @@
   status = 200
 
 [[redirects]]
+  from = "/fantasy-playoff-pick"
+  to = "/fantasy-playoff-pick-forecast.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
