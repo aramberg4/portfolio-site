@@ -291,7 +291,8 @@ async function main() {
     let playProb = status in PLAY_PROB ? PLAY_PROB[status] : 1;
     if (wk > 14) {
       // Status is for week 14. Later weeks: injured players are 90% once back, per ESPN's return date
-      if (espn <= 0) playProb = 0;
+      // A 0 projection means out for offense; for HC/K/D/ST/IDP it can be a real projection (Panthers HC, wk 15)
+      if (espn <= 0 && (OFFENSE_POS[p.posId] || playProb < 1)) playProb = 0;
       else if (playProb < 1) playProb = p.returnDate || playProb > 0 ? 0.9 : 0; // OUT/IR with no return date stays out
     }
     if (p.onIR && espn <= 0) playProb = 0;

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:37:38.578Z",
+  "generatedAt": "2026-12-10T20:41:31.987Z",
   "season": 2026,
   "round": {
     "name": "Round 1",
@@ -2638,7 +2638,7 @@
               "proTeam": "CAR",
               "opp": "CIN",
               "status": "NORMAL",
-              "playProb": 0,
+              "playProb": 1,
               "espn": 0,
               "expected": 0,
               "dvpRank": null,
