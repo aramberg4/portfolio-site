@@ -18,6 +18,8 @@ const path = require('path');
 const LEAGUE_ID = 26867;
 const SEASON = 2026;
 const HOST = 'lm-api-reads.fantasy.espn.com';
+// Cookies from env vars, or from a gitignored .env at the repo root (ESPN_S2=..., ESPN_SWID={...})
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env: env vars only */ }
 const ESPN_S2 = process.env.ESPN_S2;
 const SWID = process.env.ESPN_SWID;
 
@@ -45,6 +47,15 @@ const PLAY_PROB = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0
 // e.g. { 'Matthew Stafford': { 14: 0.95, 15: 0.95 } } after a full practice.
 const PLAY_PROB_OVERRIDES = {
   'Davante Adams': { 15: 0.2 }, // McVay: IR practice window not opened in week 14 (AP, Dec 7)
+  'Jahmyr Gibbs': { 14: 0.45 }, // low ankle sprain, DNP Wed walkthrough, "improving", day-to-day (Dec 9)
+  'Tee Higgins': { 14: 0.6 }, // hamstring, limited Wed after missing week 13 (Dec 9)
+  'Matthew Stafford': { 14: 1 }, // full practice Wed (Dec 9)
+};
+// Insurance backups: a player who plays only if the starter sits (correlated, not independent).
+// e.g. Lions activate Pacheco off IR if Gibbs can't go (Campbell, Dec 8). Used instead of the
+// default backup when worth more. mu: points as the fill-in lead back; null = his form x matchup.
+const CONDITIONAL_BACKUPS = {
+  'Jahmyr Gibbs': { 14: { name: 'Isiah Pacheco', playProb: 0.9, mu: 10 } }, // no 2026 games yet; ~split with Vaki vs TEN
 };
 // Weeks where lineups are already set in ESPN: use each team's actual lineup instead of the best-possible one.
 const SET_LINEUP_WEEKS = [14];
@@ -367,7 +378,18 @@ async function main() {
       if (s.empty || s.playProb >= 1) continue;
       const b = players.filter((x) => !used.has(x.id) && !backupsUsed.has(x.id) && x.eligible.includes(s.slot) && x.playProb > 0)
         .sort((a, c) => c.mu * c.playProb - a.mu * a.playProb)[0];
-      if (b) { backupsUsed.add(b.id); s.backup = { name: b.name, mu: b.mu, sigma: b.sigma, offense: b.offense, playProb: b.playProb }; }
+      let backup = b ? { id: b.id, name: b.name, mu: b.mu, sigma: b.sigma, offense: b.offense, playProb: b.playProb } : null;
+      const cb = (CONDITIONAL_BACKUPS[s.name] || {})[wk];
+      if (cb) {
+        const x = players.find((p) => p.name === cb.name);
+        if (!x) throw new Error(`Conditional backup ${cb.name} not on team ${team.id}`);
+        const form = 0.6 * (x.seasonPPG || 0) + 0.4 * (x.last4PPG ?? x.seasonPPG ?? 0);
+        const mu = cb.mu ?? form * (x.mult || 1);
+        const cand = { id: x.id, name: x.name, mu, sigma: Math.max(x.sigma, MIN_CV * mu), offense: true, playProb: cb.playProb, conditional: true };
+        console.log(`  Conditional backup for ${s.name} wk${wk}: ${x.name} mu ${round1(mu)} (season ${x.seasonPPG}, last4 ${x.last4PPG}, mult ${x.mult}) vs default ${backup ? backup.name + ' ' + round1(backup.mu * backup.playProb) : 'none'}`);
+        if (!used.has(x.id) && (!backup || mu * cb.playProb > backup.mu * backup.playProb)) backup = cand;
+      }
+      if (backup) { backupsUsed.add(backup.id); s.backup = backup; }
     }
     const h = history[team.id];
     const off = starters.filter((s) => !s.empty && s.offense);
