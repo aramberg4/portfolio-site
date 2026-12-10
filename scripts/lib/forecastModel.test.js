@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mean, sd, mulberry32, normalSampler, playProbability, offenseMean, unknownNames } = require('./forecastModel');
+const { mean, sd, mulberry32, normalSampler, playProbability, offenseMean, unknownNames, lagOneCorrelation } = require('./forecastModel');
 
 const STATUS = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0, SUSPENSION: 0 };
 const play = (over) => playProbability({
@@ -67,6 +67,16 @@ test('unknownNames lists setting names missing from the rosters, once each', () 
   const roster = new Set(['Jahmyr Gibbs', 'Tee Higgins']);
   assert.deepEqual(unknownNames(['Jahmyr Gibbs', 'Te Higgins', 'Te Higgins'], roster), ['Te Higgins']);
   assert.deepEqual(unknownNames(['Tee Higgins'], roster), []);
+});
+
+test('lag-one correlation: steady teams carry over, alternating ones reverse, noise is near zero', () => {
+  assert.equal(lagOneCorrelation([[10, 10, 10, 10], [-10, -10, -10, -10]]).rho, 1);
+  assert.equal(lagOneCorrelation([[1, -1, 1, -1], [-1, 1, -1, 1]]).rho, -1);
+  assert.deepEqual(lagOneCorrelation([[5, undefined, 5], [-5, -5, undefined]]), { rho: 1, pairs: 1 });
+  assert.deepEqual(lagOneCorrelation([[], [3]]), { rho: 0, pairs: 0 });
+  const z = normalSampler(mulberry32(7));
+  const noise = Array.from({ length: 200 }, () => Array.from({ length: 13 }, z));
+  assert.ok(Math.abs(lagOneCorrelation(noise).rho) < 0.05);
 });
 
 test('mean and sd', () => {

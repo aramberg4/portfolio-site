@@ -18,7 +18,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { ESPN_S2, SWID } = require('./lib/espnAuth');
-const { mean, sd, round1, mulberry32, normalSampler, playProbability, offenseMean, unknownNames } = require('./lib/forecastModel');
+const { mean, sd, round1, mulberry32, normalSampler, playProbability, offenseMean, unknownNames, lagOneCorrelation } = require('./lib/forecastModel');
 
 const LEAGUE_ID = 26867;
 const SEASON = 2026;
@@ -49,6 +49,7 @@ const W_LAST4 = 0.4;
 const W_ESPN = 0.5; // offense: half ESPN projection, half form x matchup
 const MATCHUP_SHRINK = 0.5; // pull defense-vs-position multiplier halfway to 1.0
 const SPREAD_SHRINK = 0.5; // team spread target: halfway between its own and the league's projection-miss SD
+const CARRYOVER_SHRINK = 0.5; // week-to-week carryover of projection misses: measured this season, pulled halfway to 0
 const MIN_CV = 0.4; // offensive player SD floor as a share of his mean
 const PLAY_PROB = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0, SUSPENSION: 0 };
 // Manual chance-of-playing overrides from practice reports, by player name and week.
@@ -211,6 +212,7 @@ async function main() {
   }
   const history = Object.fromEntries(TEAMS.map((id) => [id, { scores: [], actual: {}, misses: [], defMisses: [] }]));
   const leagueMisses = []; // actual minus ESPN-projected starters total, every team-week in the league
+  const missByTeam = {}; // teamId -> [miss by week index], every team in the league
   for (const wk of HISTORY_WEEKS) {
     process.stdout.write(`  box scores week ${wk}\r`);
     const box = await get(leaguePath(`view=mMatchupScore&view=mBoxscore&scoringPeriodId=${wk}`));
@@ -229,6 +231,7 @@ async function main() {
           if (!OFFENSE_POS[p.defaultPositionId]) { defActual += a; defProjected += pr ? pr.appliedTotal : 0; }
         }
         leagueMisses.push(actual - projected);
+        (missByTeam[side.teamId] = missByTeam[side.teamId] || [])[wk - 1] = actual - projected;
         if (!h) continue;
         // Official score for this week; in a two-week round totalPoints covers both weeks
         const byWeek = side.pointsByScoringPeriod && side.pointsByScoringPeriod[wk];
@@ -450,10 +453,17 @@ async function main() {
   // injury variance is taken out of the target before the performance noise is scaled to it.
   const leagueMissSD = sd(leagueMisses);
   const spreadTarget = Object.fromEntries(TEAMS.map((id) => [id, SPREAD_SHRINK * sd(history[id].misses) + (1 - SPREAD_SHRINK) * leagueMissSD]));
+  // Carryover: does a team that beats its projection one week tend to beat it the next? Measured as the
+  // correlation of back-to-back misses across the league. A negative estimate is treated as none.
+  const carry = lagOneCorrelation(Object.values(missByTeam).map((s) => Array.from(s)));
+  const carryover = Math.max(0, CARRYOVER_SHRINK * carry.rho);
   const rawSpread = {};
   function simulate(weeks) {
     const out = Object.fromEntries(TEAMS.map((id) => [id, new Float64Array(SIMS)]));
     for (const id of TEAMS) {
+      // One shared draw per team per run, felt in every week of the round: it carries a share
+      // (carryover) of each week's spread, and the week's own noise is scaled down to make room.
+      const shared = Float64Array.from({ length: SIMS }, z);
       for (const wk of weeks) {
         const final = history[id].actual[wk];
         if (final !== undefined) { for (let i = 0; i < SIMS; i++) out[id][i] += final; continue; } // week already played
@@ -461,8 +471,9 @@ async function main() {
         rawSpread[`${id}-${wk}`] = raw;
         // The target covers a whole week; with some games final only the remaining share of it applies
         const openShare = raw > 0 ? (raw / fullNoiseSD(lineups[id][wk])) ** 2 : 0;
-        const k = raw > 0 ? Math.sqrt(Math.max(0, spreadTarget[id] ** 2 * openShare - injuryVar(lineups[id][wk]))) / raw : 1;
-        for (let i = 0; i < SIMS; i++) out[id][i] += drawWeek(lineups[id][wk], k);
+        const k = raw > 0 ? Math.sqrt(Math.max(0, spreadTarget[id] ** 2 * openShare * (1 - carryover) - injuryVar(lineups[id][wk]))) / raw : 1;
+        const sharedSD = spreadTarget[id] * Math.sqrt(openShare * carryover);
+        for (let i = 0; i < SIMS; i++) out[id][i] += drawWeek(lineups[id][wk], k) + sharedSD * shared[i];
       }
     }
     return out;
@@ -582,6 +593,7 @@ async function main() {
     season: SEASON,
     round: { name: 'Round 1', weeks: ROUND1 },
     tiebreakWeeks: ROUND2,
+    weekCarryover: { measured: Math.round(carry.rho * 1000) / 1000, used: Math.round(carryover * 1000) / 1000, pairs: carry.pairs },
     sims: SIMS,
     seed: SEED,
     assumptions: [
@@ -598,6 +610,7 @@ async function main() {
       conditionals.length && `Planned fill-ins: ${conditionals.join('; ')}.`,
       'A starter who sits is replaced by the best bench backup for his slot, who may himself be questionable. The backup\'s game must not have kicked off by the time the starter is ruled out (game-time decisions: 90 minutes before the starter\'s kickoff). Players on fantasy IR are not used as backups.',
       'Each team\'s total spread (performance noise plus injury risk) is matched to how far its actual scores missed ESPN\'s projections this season, pulled halfway toward the league-wide figure.',
+      `Week-to-week carryover: across the league this season, a team's misses against its projection in back-to-back weeks had a correlation of ${carry.rho.toFixed(2)} (${carry.pairs} pairs). ${carryover > 0 ? `The model uses ${carryover.toFixed(2)} (pulled ${CARRYOVER_SHRINK === 0.5 ? 'halfway' : pctText(CARRYOVER_SHRINK)} toward zero), so a team running hot or cold in one week of a round tends to stay that way in the other.` : 'That is no sign of carryover, so the weeks of a round are drawn independently.'}`,
       `No adjustment for teams beating or missing their projections on average: over ${HISTORY_WEEKS.length} weeks that difference is within normal noise.`,
     ].filter(Boolean),
     dvpRankNote: 'Defense rank 1 = allows the fewest fantasy points to the position, 32 = allows the most.',
@@ -644,6 +657,7 @@ async function main() {
   console.log('\nRound 1 (weeks 14+15)');
   for (const t of output.teams) console.log(`  ${t.owner.padEnd(16)} mean ${t.round1.mean}  p10-p90 ${t.round1.p10}-${t.round1.p90}`);
   console.log(`League projection-miss SD per team-week: ${round1(leagueMissSD)}`);
+  console.log(`Week-to-week carryover of misses: measured ${carry.rho.toFixed(3)} over ${carry.pairs} pairs -> used ${carryover.toFixed(3)}`);
   for (const t of output.teams) console.log(`  ${t.owner.padEnd(16)} own miss SD ${t.projectionMissSD} -> target ${t.spreadTarget} (model raw by week ${JSON.stringify(t.modelSpreadByWeek)})`);
   for (const t of output.teams) if (t.keyFactors.byes.length) console.log(`  ${t.owner.padEnd(16)} byes: ${t.keyFactors.byes.join('; ')}`);
   console.log('Austin win chance by opponent:');

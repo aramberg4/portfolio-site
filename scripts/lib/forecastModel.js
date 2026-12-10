@@ -61,7 +61,28 @@ function offenseMean({ espn, games, mult, wSeason, wLast4, wEspn, espnIsForecast
   return espnIsForecast ? wEspn * espn + (1 - wEspn) * form : form;
 }
 
+/**
+ * Correlation between a value and the next one in the same series, pooled over several series
+ * (one per team, in week order; a missing week is undefined and breaks the pair).
+ * Values are centred on the mean of all series together, so a team that is steadily above or
+ * below the rest counts as carryover too.
+ */
+function lagOneCorrelation(seriesList) {
+  const all = seriesList.flat().filter((x) => x !== undefined);
+  const m = mean(all);
+  const variance = mean(all.map((x) => (x - m) ** 2));
+  let sum = 0, pairs = 0;
+  for (const s of seriesList) {
+    for (let i = 0; i + 1 < s.length; i++) {
+      if (s[i] === undefined || s[i + 1] === undefined) continue;
+      sum += (s[i] - m) * (s[i + 1] - m);
+      pairs++;
+    }
+  }
+  return { rho: pairs && variance > 0 ? sum / pairs / variance : 0, pairs };
+}
+
 /** Names used in the manual settings that match nobody on the forecast teams. */
 const unknownNames = (names, rosterNames) => [...new Set(names)].filter((n) => !rosterNames.has(n));
 
-module.exports = { mean, sd, round1, mulberry32, normalSampler, playProbability, offenseMean, unknownNames, BACK_FROM_INJURY_PROB };
+module.exports = { mean, sd, round1, mulberry32, normalSampler, playProbability, offenseMean, unknownNames, lagOneCorrelation, BACK_FROM_INJURY_PROB };
