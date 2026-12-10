@@ -15,9 +15,8 @@ const LEAGUE_ID = 26867;
 const SEASONS = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const BASE_URL = 'lm-api-reads.fantasy.espn.com';
 
-// Same auth cookies as fetchFantasyData.js
-const ESPN_S2 = 'AEAPW5pAPYP0yde9pcFGuVk09X8%2Fpy28dPUKS8SxIgsuijhMfaVjMlcZSXW9G7zA664FcGOghRip3OAk0nspOJUdnnw84K6OgcMizsr8lZdLnDwZ1QJ6hmUxZqevQmdphiGTM0ufrs%2F5EZN5FfYEvCV5Plz0%2BWBQ2CPJnJ%2F6hmfiKdZTiO%2F5MqQrfSx9Gj1aCVgHY%2BY%2BsQ2CrqojB7kr093HzwF%2FKpdbZC7ZAHtI5AX0kY7oSgAG%2F7R6g0VBFUVf9rnZnUZDP5fAC3nAtf3DU7Zj';
-const SWID = '{CBE2DF41-59CA-490E-A2DF-4159CA890EC1}';
+// Auth cookies for private/current season access: from env vars or .env, never from source
+const { ESPN_S2, SWID } = require('./lib/espnAuth');
 
 // ESPN default position ID mapping
 const POSITION_MAP = {
