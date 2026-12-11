@@ -46,7 +46,7 @@ if (Number.isNaN(NOW)) throw new Error(`FORECAST_AS_OF is not a date: ${process.
 // Model knobs (agreed in the planning session)
 const W_SEASON = 0.6;
 const W_LAST4 = 0.4;
-const W_ESPN = 0.5; // offense: half ESPN projection, half form x matchup
+const W_ESPN = 0.75; // offense: three-quarters ESPN projection, one-quarter form x matchup (raised from 0.5 after the weeks 5-13 backtest, scripts/gradeProjections2026.js)
 const MATCHUP_SHRINK = 0.5; // pull defense-vs-position multiplier halfway to 1.0
 const SPREAD_SHRINK = 0.5; // team spread target: halfway between its own and the league's projection-miss SD
 const CARRYOVER_SHRINK = 0.5; // week-to-week carryover of projection misses: measured this season, pulled halfway to 0
