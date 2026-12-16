@@ -56,9 +56,10 @@ const PLAY_PROB = { QUESTIONABLE: 0.7, DOUBTFUL: 0.25, OUT: 0, INJURY_RESERVE: 0
 // e.g. { 'Matthew Stafford': { 14: 0.95, 15: 0.95 } } after a full practice.
 const PLAY_PROB_OVERRIDES = {
   'Davante Adams': { 15: 0.2 }, // McVay: IR practice window not opened in week 14 (AP, Dec 7)
-  'Jahmyr Gibbs': { 14: 0.45 }, // low ankle sprain, DNP Wed walkthrough, "improving", day-to-day (Dec 9)
+  'Jahmyr Gibbs': { 14: 0 }, // low ankle sprain: ruled out for week 14 (Dec 13)
   'Tee Higgins': { 14: 0.85 }, // hamstring, limited Wed after missing week 13 (Dec 9); says it "feels great", expects to play Sunday (Dec 10)
   'Matthew Stafford': { 14: 1 }, // full practice Wed (Dec 9)
+  "D'Andre Swift": { 14: 0 }, // ruled out for week 14 (Dec 13)
 };
 // Insurance backups: a player who plays only if the starter sits (correlated, not independent).
 // e.g. Lions activate Pacheco off IR if Gibbs can't go (Campbell, Dec 8). Used instead of the
