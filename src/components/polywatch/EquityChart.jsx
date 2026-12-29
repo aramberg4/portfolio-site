@@ -5,7 +5,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { useEquitySeries } from '../../hooks/usePolywatch';
-import { ALGO_COLORS, EXPERIMENT_V2, EXPERIMENT_V3, fmtUsd } from './format';
+import { ALGO_COLORS, FALLBACK_COLOR, EXPERIMENT_V2, EXPERIMENT_V3, fmtUsd } from './format';
 
 ChartJS.register(LinearScale, CategoryScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
@@ -53,7 +53,7 @@ const EquityChart = ({ algos }) => {
   // Union of timestamps across algos, as labels. Snapshots are only written
   // hourly (plus on fills), so append a live "now" point from the 60s-polled
   // algo summaries — otherwise the curve's right edge can lag live equity by
-  // up to an hour while the standings show the current number.
+  // up to an hour while the stats below show the current number.
   const snapTs = [...new Set(Object.values(series).flat().map((s) => s.ts))].sort((a, b) => a - b);
   const nowTs = Math.floor(Date.now() / 1000);
   const allTs = snapTs.length > 0 ? [...new Set([...snapTs, nowTs])].sort((a, b) => a - b) : snapTs;
@@ -62,7 +62,7 @@ const EquityChart = ({ algos }) => {
   );
 
   const datasets = algos.map((algo) => {
-    const color = ALGO_COLORS[algo.id] || ALGO_COLORS.everyman;
+    const color = ALGO_COLORS[algo.id] || FALLBACK_COLOR;
     const byTs = new Map((series[algo.id] || []).map((s) => [s.ts, s.equity]));
     if (snapTs.length > 0 && typeof algo.equity === 'number') byTs.set(nowTs, algo.equity);
     // Carry the last known equity forward across gaps so lines stay continuous
@@ -76,7 +76,6 @@ const EquityChart = ({ algos }) => {
       data,
       borderColor: color.border,
       backgroundColor: color.bg,
-      borderDash: algo.id === 'everyman' ? [6, 4] : undefined,
       borderWidth: 2,
       pointRadius: 0,
       pointHitRadius: 8,
@@ -118,7 +117,7 @@ const EquityChart = ({ algos }) => {
   return (
     <div className="rounded-xl bg-gray-800 border border-gray-700 p-4 min-w-0">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-semibold text-white">Equity curves</h2>
+        <h2 className="font-semibold text-white">Equity curve</h2>
         <div className="flex gap-1">
           {RANGES.map((r) => (
             <button
