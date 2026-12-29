@@ -1,6 +1,9 @@
 export const fmtUsd = (n) =>
   `$${Math.round(n).toLocaleString('en-US')}`;
 
+export const fmtUsdCents = (n) =>
+  `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export const fmtSignedUsd = (n) =>
   `${n >= 0 ? '+' : '−'}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { useAlgos } from '../../hooks/usePolywatch';
 import { EXPERIMENT_START } from './format';
 import EquityChart from './EquityChart';
+import Leaderboard from './Leaderboard';
 import FillTicker from './FillTicker';
 import AlgoDetail from './AlgoDetail';
 import FinalScores from './FinalScores';
@@ -45,6 +46,7 @@ const Polywatch = () => {
       )}
       {loading && <div className="text-gray-500">Loading…</div>}
 
+      <Leaderboard algo={algos[0] ?? null} />
       {algos.length > 0 && (
         <div className="mb-4">
           <EquityChart algos={algos} />
