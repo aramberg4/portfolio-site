@@ -1,21 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAlgos } from '../../hooks/usePolywatch';
 import { EXPERIMENT_START } from './format';
 import EquityChart from './EquityChart';
-import StandingsTower from './StandingsTower';
 import FillTicker from './FillTicker';
 import AlgoDetail from './AlgoDetail';
-import DeltaStrip from './DeltaStrip';
+import FinalScores from './FinalScores';
 
 const Polywatch = () => {
   const { algos: allAlgos, error, loading } = useAlgos();
-  // Retired algos (API status 'retired') take no new entries and leave the
-  // board entirely — standings, equity curves, edge strip, ticker, drill-down.
-  // Their history stays in the API; the field notes carry the write-up.
+  // Retired algos (API status 'retired') only appear in the final scores table.
   const algos = allAlgos.filter((a) => a.status !== 'retired');
-  const [selectedId, setSelectedId] = useState(null);
-  // Default the drill-down to the current leader (API sorts by return desc)
-  const selected = algos.find((a) => a.id === selectedId) || algos[0] || null;
+  const retiredAlgos = allAlgos.filter((a) => a.status === 'retired');
   const day = Math.max(1, Math.ceil((Date.now() / 1000 - EXPERIMENT_START) / 86400));
 
   return (
@@ -29,17 +24,16 @@ const Polywatch = () => {
           </span>
         </div>
         <p className="mt-2 text-gray-400 max-w-3xl">
-          Six algorithms paper-trade Polymarket in real time, each following a different
-          hypothesis about the whales, insiders, and smart money my monitor classifies —
-          plus one that simply mirrors the all-time profit leaderboard's top 10. Same $10K
-          bankroll — different convictions. Everyman copies everything and serves as the
-          benchmark. A seventh, Inverse Losers, was retired on day 50 —{' '}
-          <a href="/polywatch-day50" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
-            here's why
+          Top 10 Mirror copies the most profitable bettors on Polymarket's all-time
+          leaderboard, buying when they buy and selling when they sell. It started with
+          $10,000 in paper money on July 28, 2026. Six other algorithms ran alongside it, and
+          all six are now retired:{' '}
+          <a href="#final-scores" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
+            see their final scores
           </a>
           .{' '}
-          <a href="/polywatch-monitor.html" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
-            About the monitor behind the feed →
+          <a href="/polywatch-day100" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
+            Read the day-100 write-up →
           </a>
         </p>
       </div>
@@ -52,14 +46,13 @@ const Polywatch = () => {
       {loading && <div className="text-gray-500">Loading…</div>}
 
       {algos.length > 0 && (
-        <div className="grid lg:grid-cols-[1fr_300px] gap-4 mb-4">
+        <div className="mb-4">
           <EquityChart algos={algos} />
-          <StandingsTower algos={algos} selectedId={selected?.id} onSelect={setSelectedId} />
         </div>
       )}
-      {algos.length > 0 && <DeltaStrip algos={algos} />}
       <FillTicker algos={algos} />
-      <AlgoDetail algo={selected} />
+      <AlgoDetail algo={algos[0] ?? null} />
+      <FinalScores algos={retiredAlgos} />
       </div>
     </div>
   );
