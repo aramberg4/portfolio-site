@@ -5,6 +5,16 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 // redirects — use plain <a> tags, not react-router Links.
 const posts = [
   {
+    id: 9,
+    series: 'Polywatch · Field Notes',
+    date: '2026-12-29',
+    title: 'A Polymarket market on a US strike on Cuba resolved Yes. Every alert we sent before it said No.',
+    description:
+      'Eight large-trade alerts, $162,132 of No buys at 81–91¢, and the market resolved Yes. The cheap Yes side looked like the signal we missed, so we tested it on 50,690 similar bets: it returned −4.2%, and new wallets with big longshots won 1 time in 16.',
+    url: '/polywatch-cuba-strike',
+    tags: ['Prediction Markets', 'Post-Mortem', 'Data Analysis']
+  },
+  {
     id: 8,
     series: 'Fantasy Football · Field Notes',
     date: '2026-12-10',

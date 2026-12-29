@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Polymarket market on a US strike on Cuba resolved Yes. Every alert we sent before it said No. | Polywatch Field Notes</title>
+<meta name="description" content="Polywatch sent eight large-trade alerts on Polymarket's 'US strike on Cuba by December 31?' market before it moved. All eight were buys of No. The market resolved Yes on December 28. We checked whether the cheap Yes buyers were the signal we should have followed: across 50,690 similar bets, that pattern loses money.">
+<meta property="og:title" content="A Polymarket market on a US strike on Cuba resolved Yes. Every alert we sent before it said No.">
+<meta property="og:description" content="Eight alerts, $162,132 of No buys at 81–91¢, and the market resolved Yes. The cheap Yes side looked prescient, so we checked the base rate: 50,690 cheap buys returned −4.2%, and new wallets did worst.">
+<meta property="og:type" content="article">
+<link rel="icon" href="/favicon.ico">
+<style>* { box-sizing: border-box; }</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground: #FAFAF8;
+    --ink: #1D2126;
+    --muted: #5C6B70;
+    --faint: #E3E7E5;
+    --accent: #059669;
+    --pos: #059669;
+    --neg: #C2453A;
+    --card: #F0F3F1;
+    --alt: #7C6AC4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #14181B;
+      --ink: #E7E9E4;
+      --muted: #93A1A6;
+      --faint: #2A3134;
+      --accent: #16A97C;
+      --pos: #16A97C;
+      --neg: #E06055;
+      --card: #1B2124;
+      --alt: #A796E8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #14181B; --ink: #E7E9E4; --muted: #93A1A6; --faint: #2A3134;
+    --accent: #16A97C; --pos: #16A97C; --neg: #E06055; --card: #1B2124; --alt: #A796E8;
+  }
+  :root[data-theme="light"] {
+    --ground: #FAFAF8; --ink: #1D2126; --muted: #5C6B70; --faint: #E3E7E5;
+    --accent: #059669; --pos: #059669; --neg: #C2453A; --card: #F0F3F1; --alt: #7C6AC4;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.62;
+    font-size: 1.0625rem;
+    margin: 0;
+    padding: 0 1.25rem;
+  }
+  .mono, .stat, table, figcaption, .bar-label, .eyebrow, .rulecard h3, .legend, .tooltip {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  article { max-width: 68ch; margin: 0 auto; padding: 3.5rem 0 5rem; }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 1.1rem;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.14; font-weight: 600;
+    letter-spacing: -0.01em; margin: 0 0 0.9rem; text-wrap: balance;
+  }
+  .dek { font-size: 1.15rem; color: var(--muted); font-style: italic; margin: 0 0 2.4rem; text-wrap: balance; }
+  h2 {
+    font-size: 1.35rem; font-weight: 600; margin: 2.8rem 0 0.8rem;
+    letter-spacing: -0.005em; text-wrap: balance;
+  }
+  p { margin: 0 0 1.1rem; }
+  a { color: var(--accent); }
+  strong { font-weight: 600; }
+
+  .stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 2.5rem; }
+  .stat {
+    flex: 1 1 10rem; background: var(--card); border-radius: 6px;
+    padding: 0.9rem 1rem 0.8rem; border-top: 2px solid var(--accent);
+  }
+  .stat .n { font-size: 1.75rem; font-weight: 700; line-height: 1.1; display: block; }
+  .stat .n.neg { color: var(--neg); }
+  .stat .l { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-top: 0.35rem; }
+
+  figure { margin: 1.8rem 0 2rem; }
+  figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.7rem; line-height: 1.5; }
+  .barchart { display: flex; flex-direction: column; gap: 0.55rem; }
+  .barrow { display: grid; grid-template-columns: 12.5rem 1fr; gap: 0.7rem; align-items: center; }
+  .bar-label { font-size: 0.78rem; color: var(--ink); text-align: right; line-height: 1.3; }
+  .bar-track { position: relative; height: 22px; }
+  .bar { position: absolute; top: 2px; height: 18px; border-radius: 0 4px 4px 0; }
+  .bar-val {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    .barrow { grid-template-columns: 1fr; gap: 0.15rem; }
+    .bar-label { text-align: left; }
+  }
+
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-wrap .gridline { stroke: var(--faint); stroke-width: 1; }
+  .chart-wrap .axis-label {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px; fill: var(--muted);
+  }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); margin-top: 0.5rem; }
+  .legend .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 0.4rem; border-radius: 2px; }
+  .legend .dot { display: inline-block; width: 9px; height: 9px; vertical-align: middle; margin-right: 0.4rem; border-radius: 50%; }
+
+  .tablewrap { overflow-x: auto; margin: 1.4rem 0 1.8rem; }
+  table { border-collapse: collapse; font-size: 0.82rem; width: 100%; min-width: 34rem; }
+  th { text-align: left; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; padding: 0.45rem 0.9rem 0.45rem 0; border-bottom: 1px solid var(--faint); }
+  td { padding: 0.42rem 0.9rem 0.42rem 0; border-bottom: 1px solid var(--faint); }
+  td.num, th.num { text-align: right; }
+  td .neg { color: var(--neg); font-weight: 600; }
+  td .pos { color: var(--pos); font-weight: 600; }
+  tr.hl td { background: var(--card); }
+
+  .rulecards { display: grid; gap: 0.75rem; margin: 1.5rem 0 1.8rem; }
+  .rulecard { background: var(--card); border-radius: 6px; padding: 0.95rem 1.1rem; }
+  .rulecard h3 { font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.4rem; font-weight: 600; }
+  .rulecard p { font-size: 0.95rem; margin: 0; color: var(--ink); }
+
+  .verdict { font-size: 0.95rem; background: var(--card); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.75rem 1rem; margin: 1.2rem 0 1.6rem; }
+  .verdict .vl { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.25rem; font-weight: 600; }
+
+  .foot { margin-top: 3.2rem; padding-top: 1.4rem; border-top: 1px solid var(--faint); font-size: 0.85rem; color: var(--muted); }
+</style>
+
+<article>
+  <p class="eyebrow">Polywatch · Field Notes · 2026-12-29</p>
+  <h1>A Polymarket market on a US strike on Cuba resolved Yes. Every alert we sent before it said No.</h1>
+  <p class="dek">Polywatch alerts on large trades by wallets it tracks. On "US strike on Cuba by December 31?" it sent eight alerts before the price moved, and all eight were buys of No at 81–91¢. The market resolved Yes on December 28. The cheap Yes side looked like the signal we'd missed, so we tested it on 50,690 similar bets. It loses money, and the newest wallets lose the most.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="n neg">8 of 8</span><span class="l">Pre-move alerts on the losing side</span></div>
+    <div class="stat"><span class="n">$162,132</span><span class="l">Alerted No buys, at 81–91¢</span></div>
+    <div class="stat"><span class="n neg">−4.2%</span><span class="l">Return on 50,690 cheap buys, held</span></div>
+    <div class="stat"><span class="n">1 of 16</span><span class="l">New-wallet $5K+ longshots that won</span></div>
+  </div>
+
+  <h2>What we saw</h2>
+  <p>The market asked whether the US would strike Cuba by December 31. For most of December, Yes traded around 10¢. We logged 666 trades on it from 44 tracked wallets, worth $488,201.</p>
+  <p>Polywatch sends a Discord alert when a tracked wallet makes a single buy of $10,000 or more. Between December 22 and the early hours of December 28, eight trades on this market cleared that bar. Every one of them bought No.</p>
+
+  <figure>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 660 262" role="img" aria-label="Price of Yes on the US strike on Cuba market from December 10 to December 28, 2026. Yes trades between about 5 and 20 cents until 07:08 UTC on December 28, when it jumps to above 85 cents, then resolves at 100 cents at 09:11 UTC. Eight alerts for No buys sit along the flat part of the line between December 22 and December 28. Two alerts for Yes buys sit on the jump.">
+        <line class="gridline" x1="46" x2="616" y1="224" y2="224"></line>
+        <line class="gridline" x1="46" x2="616" y1="173" y2="173"></line>
+        <line class="gridline" x1="46" x2="616" y1="122" y2="122"></line>
+        <line class="gridline" x1="46" x2="616" y1="71" y2="71"></line>
+        <line class="gridline" x1="46" x2="616" y1="20" y2="20"></line>
+        <text class="axis-label" x="42" y="227.5" text-anchor="end">0¢</text>
+        <text class="axis-label" x="42" y="176.5" text-anchor="end">25¢</text>
+        <text class="axis-label" x="42" y="125.5" text-anchor="end">50¢</text>
+        <text class="axis-label" x="42" y="74.5" text-anchor="end">75¢</text>
+        <text class="axis-label" x="42" y="23.5" text-anchor="end">$1</text>
+        <text class="axis-label" x="46" y="246">Dec 10</text>
+        <text class="axis-label" x="169.2" y="246" text-anchor="middle">Dec 14</text>
+        <text class="axis-label" x="292.5" y="246" text-anchor="middle">Dec 18</text>
+        <text class="axis-label" x="415.7" y="246" text-anchor="middle">Dec 22</text>
+        <text class="axis-label" x="539" y="246" text-anchor="middle">Dec 26</text>
+        <text class="axis-label" x="616" y="246" text-anchor="end">Dec 28</text>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="105.2,189.0 188.7,204.0 228.3,205.2 236.2,211.4 291.1,211.4 303.6,201.6 311.5,206.9 321.5,203.5 368.9,198.1 396.8,203.6 404.9,204.8 410.9,205.4 416.1,204.4 425.7,205.2 433.3,206.9 443.2,205.8 449.9,206.7 457.7,209.5 463.8,208.5 474.2,204.0 481.1,203.2 490.7,203.2 494.7,208.7 506.1,205.6 513.9,203.4 522.6,206.3 526.8,207.3 536.0,187.3 541.3,186.1 549.8,189.7 558.7,183.8 567.6,187.9 572.5,192.6 580.4,196.9 589.7,203.4 594.3,205.4 603.3,197.9 609.8,190.3 609.8,90.0 609.8,63.5 609.8,43.1 612.4,20.0"></polyline>
+        <circle cx="442.2" cy="203.1" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="491.8" cy="206.0" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="559.3" cy="184.3" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="569.5" cy="188.2" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="579.4" cy="195.7" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="581.3" cy="198.1" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="589.8" cy="202.7" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="605.1" cy="201.4" r="4.5" fill="var(--neg)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="609.8" cy="89.9" r="4.5" fill="var(--pos)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <circle cx="609.8" cy="63.5" r="4.5" fill="var(--pos)" stroke="var(--ground)" stroke-width="1.5"></circle>
+        <text class="axis-label" x="600" y="34" text-anchor="end">Resolved Yes · Dec 28 09:11 UTC</text>
+        <text class="axis-label" x="600" y="92" text-anchor="end">07:08 UTC · two Yes alerts</text>
+        <text class="axis-label" x="520" y="166" text-anchor="middle">eight No alerts</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--accent)"></span>Price of Yes</span>
+      <span><span class="dot" style="background:var(--neg)"></span>Alert: bought No</span>
+      <span><span class="dot" style="background:var(--pos)"></span>Alert: bought Yes</span>
+    </div>
+    <figcaption>Price of Yes on "US strike on Cuba by December 31?", from the buys of wallets Polywatch tracks, as the median of each six-hour window, Dec 10 → 28. A No buy at 90¢ is plotted as Yes at 10¢. Each dot is one alert, placed at the time and price of the trade.</figcaption>
+  </figure>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Time (UTC)</th><th>Wallet</th><th>Label</th><th>Bought</th><th class="num">Size</th><th class="num">Price</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dec 22 20:37</td><td>Tense-Precedent</td><td>whale</td><td><span class="neg">No</span></td><td class="num">$13,153</td><td class="num">90¢</td></tr>
+        <tr><td>Dec 24 11:13</td><td>Coordinated-Bourgeoisie-Thrush</td><td>whale</td><td><span class="neg">No</span></td><td class="num">$21,000</td><td class="num">91¢</td></tr>
+        <tr><td>Dec 26 15:50</td><td>Tepid-Evaluator-Omission</td><td>insider</td><td><span class="neg">No</span></td><td class="num">$26,598</td><td class="num">81¢</td></tr>
+        <tr><td>Dec 26 23:46</td><td>Jaded-Expectation-Lysine</td><td>whale</td><td><span class="neg">No</span></td><td class="num">$44,386</td><td class="num">82¢</td></tr>
+        <tr><td>Dec 27 07:29</td><td>Solid-Wrapping</td><td>smart money</td><td><span class="neg">No</span></td><td class="num">$19,698</td><td class="num">86¢</td></tr>
+        <tr><td>Dec 27 08:59</td><td>Smoggy-Sunglasses</td><td>smart money</td><td><span class="neg">No</span></td><td class="num">$11,779</td><td class="num">87¢</td></tr>
+        <tr><td>Dec 27 15:37</td><td>Unnatural-Breakdown</td><td>smart money</td><td><span class="neg">No</span></td><td class="num">$13,700</td><td class="num">90¢</td></tr>
+        <tr><td>Dec 28 03:28</td><td>Private-Kill-Copyright</td><td>whale</td><td><span class="neg">No</span></td><td class="num">$11,818</td><td class="num">89¢</td></tr>
+        <tr class="hl"><td>Dec 28 07:08</td><td>Vigilant-Assassination-Burrito</td><td>whale</td><td><span class="pos">Yes</span></td><td class="num">$11,732</td><td class="num">66¢</td></tr>
+        <tr class="hl"><td>Dec 28 07:08</td><td>Austere-Belligerency</td><td>smart money</td><td><span class="pos">Yes</span></td><td class="num">$16,206</td><td class="num">79¢</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The eight No alerts add up to $162,132. They came from all three of our labels: four whales, three smart-money wallets and one insider. The two Yes alerts fired in the same minute, after the price had already left 10¢. Polymarket resolved the market Yes two hours later.</p>
+
+  <h2>Why a size alert points at the favorite</h2>
+  <p>The alert fires on dollars spent. On a market priced at 10¢ and 90¢, that's a rule about which side you'll hear from.</p>
+  <p>Buying No at 90¢ risks 90¢ to make 10¢. To earn anything worth the trouble, the trade has to be large, so the people making it routinely cross $10,000. Buying Yes at 10¢ risks 10¢ to make 90¢, and a few thousand dollars is already a real position. Before the move, tracked wallets put <strong>$368,673</strong> into No across 207 buys, and <strong>$24,829</strong> into Yes below 50¢ across 151 buys. The largest single Yes buy was $2,549. Nothing on the Yes side came within a factor of three of the alert threshold.</p>
+  <p>So the alerts weren't reporting that informed money thought there would be no strike. They were reporting that collecting 10¢ on the dollar takes a big trade.</p>
+
+  <h2>Who was on the Yes side</h2>
+  <p>The Yes buyers before the move were 18 wallets, and the biggest were some of the most established accounts we track. Fearful-Congress, 534 days old with $372,918 in lifetime profit, bought $5,680 of Yes at an average of 12¢ between December 15 and 27. aenews2, 1,079 days old, bought $3,465 at 14¢. These weren't one-way calls on Cuba. Both of those wallets also triggered alerts for buying No on "Will the U.S. invade Cuba in 2026?" at 92–94¢, and a third, Splendid-Default, bought Yes and No on the strike market in the same minute.</p>
+  <p>That reads as traders who buy cheap outcomes across many markets and expect most of them to expire worthless, not as a group that knew something.</p>
+
+  <h2>The 12-day-old wallet</h2>
+  <p>One account does look like the thing Polywatch was built to find. Vigilant-Assassination-Burrito made its first trade on December 15. At 07:08:10 UTC on December 28 it bought <strong>$22,756</strong> of Yes in one burst, filling from 16¢ up to 66¢. In our data those are the first trades of the move. Fifteen seconds later Austere-Belligerency, a 32-day-old wallet, bought another $24,724 between 67¢ and 89¢.</p>
+  <p>We can't tell from trades whether that was a wallet acting before the news or a fast reaction to it, and we're not claiming either. What we can say is what our system did with it. It first saw the wallet three minutes after the trade, and labelled it <strong>whale</strong>, our lowest tier.</p>
+  <p>The reason is mechanical. Our insider label needs a young wallet, concentrated in one topic, with positive realized profit. This wallet had a 33% win rate on 18 resolved bets and −$1,244 realized. Its $34,111 of unrealized gain, nearly all of it this position, doesn't count. A new wallet whose one big bet is still open looks like a losing trader to us until the market settles.</p>
+
+  <h2>Would alerting on cheap buys have helped?</h2>
+  <p>The obvious fix is to weight alerts by payout, so a $2,500 buy at 12¢ counts like a $20,000 buy at 90¢. Before building that, we checked what it would have told us in every other market.</p>
+  <p>We took every buy we've logged since September 11 at under 30¢ and under $10,000, in markets that have since resolved, and scored each as if it were held to the end. That's 50,690 buys from 198 wallets in 4,382 markets, $4.96 million in total.</p>
+
+  <figure>
+    <div class="barchart">
+      <div class="barrow">
+        <span class="bar-label">All cheap buys</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:4%; background:var(--neg)"></div><span class="bar-val" style="left:5.5%">−4.2%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">Wallet over 180 days old</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:4.7%; background:var(--neg)"></div><span class="bar-val" style="left:6.2%">−4.9%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">Wallet 31–180 days old</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:7.5%; background:var(--pos)"></div><span class="bar-val" style="left:9%">+7.9% · −14.7% without one wallet</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">Wallet 30 days old or less</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:21.7%; background:var(--neg)"></div><span class="bar-val" style="left:23.2%">−22.8%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">…and a position of $1K+</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:36.7%; background:var(--neg)"></div><span class="bar-val" style="left:38.2%">−38.5%</span></div>
+      </div>
+      <div class="barrow">
+        <span class="bar-label">…and a position of $5K+</span>
+        <div class="bar-track"><div class="bar" style="left:0; width:80%; background:var(--neg)"></div><span class="bar-val" style="left:81.5%">−84.0%</span></div>
+      </div>
+    </div>
+    <figcaption>Return on buys under 30¢ and under $10,000 if held to resolution, by the age of the wallet when it bought. Bar length is the size of the return; red is a loss. The last two rows add up each young wallet's cheap buys in one market and keep the positions above the stated cost.</figcaption>
+  </figure>
+
+  <p>Taken together these bets are priced about right. They cost 8.9¢ a share on average and paid back 8.6¢. Nobody in the group has a general edge on longshots.</p>
+  <p>The young wallets, the ones the insider idea is about, did worst. Wallets 30 days old or less lost 22.8%. When a young wallet built a cheap position of $5,000 or more, which happened 16 times across 9 wallets, <strong>15 went to zero</strong>. They were mostly election and esports longshots. The one that paid is the Cuba burst described above, and that was bought as the price was already moving, not days ahead.</p>
+  <p>The only group in the black, wallets one to six months old, owes it to a single account. Without that wallet the group loses 14.7%.</p>
+
+  <div class="verdict"><span class="vl">Verdict</span>A payout-weighted alert would have flagged the Cuba Yes buying. It would also have flagged thousands of longshots that lost, with nothing to tell them apart. <strong>We're not building it.</strong> One market where the cheap side won is not evidence that the cheap side is informed.</div>
+
+  <h2>What our own books did</h2>
+  <p>The paper algorithms follow the same tracked wallets, so most of them followed the money into No.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Algo</th><th class="num">Positions</th><th>What it did</th><th class="num">Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Insider Echo</td><td class="num">1</td><td>Copied the insider-labelled No buy at 82¢; held to zero</td><td class="num"><span class="neg">−$395</span></td></tr>
+        <tr><td>Sharp Follow</td><td class="num">3</td><td>Two No, one Yes bought at 14¢ and sold at 86¢</td><td class="num"><span class="neg">−$81</span></td></tr>
+        <tr><td>Kitchen Sink (retired)</td><td class="num">3</td><td>Two No held to zero, one Yes stopped out. It should not have entered at all</td><td class="num"><span class="neg">−$69</span></td></tr>
+        <tr><td>Crowd Surge</td><td class="num">3</td><td>Two No stopped out, one Yes for a small profit</td><td class="num"><span class="neg">−$62</span></td></tr>
+        <tr class="hl"><td>Top 10 Mirror</td><td class="num">3</td><td>Three No, all sold when its source wallet sold, Dec 26–27</td><td class="num">−$1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The total is about −$608 on 13 positions, small against books that started with $10,000 each. Two things in the table are worth more than the dollars.</p>
+  <p>Insider Echo's loss is the largest, and it came from trusting our own insider label on a wallet that was buying the favorite. The label describes a young, concentrated, profitable wallet. It says nothing about whether that wallet knows anything about a particular event, and <a href="/polywatch-day50">Insider Echo</a> treats it as if it did.</p>
+  <p>Top 10 Mirror was in the same losing trade and got out flat. Its source wallet sold No the day before the move, and Top 10 Mirror <a href="/polywatch-top10-day45">copies exits as well as entries</a>. Its book on Polymarket US received 11 buy signals for No on this market and skipped every one, because we don't map politics markets to the US exchange yet. That was a gap in coverage, not a judgement, and it would have bought No if it could.</p>
+
+  <h2>What we're taking from it</h2>
+  <div class="rulecards">
+    <div class="rulecard"><h3>1 · Read a large-trade alert as a price, not a prediction</h3><p>On a lopsided market, big trades cluster on the expensive side because that's where a big trade is needed. Eight alerts on No at 90¢ carry about as much information as the 90¢ price does.</p></div>
+    <div class="rulecard"><h3>2 · The cheap side isn't the smart side either</h3><p>Across 50,690 cheap buys the return was −4.2%, and the profile that sounds most like an insider, a new wallet with a concentrated longshot, lost the most.</p></div>
+    <div class="rulecard"><h3>3 · Our labels can't see a wallet's first big bet</h3><p>Classification runs on realized profit, so a new account with one open position is a whale by default. That's an accurate description of a gap. This check gives us no evidence that closing it would make money, so it stays on the list and off the roadmap.</p></div>
+    <div class="rulecard"><h3>4 · Copying exits did more than any label</h3><p>The one algorithm that came out even did it by leaving when its source left. None of the wallet labels helped on this market.</p></div>
+  </div>
+  <p>This is one market. Eight wrong alerts are a small sample, and the result that matters here is the larger one: when we went looking for the signal we thought we'd missed, it wasn't there.</p>
+
+  <p class="foot">Method note: all figures from the live Polywatch database, queried 2026-12-29; times are UTC. Polywatch records trades only for the wallets it tracks, and most of a wallet's history is backfilled once it crosses the alert threshold or earns a label, so none of this is the whole market. Resolution status and time for each market come from Polymarket's public market data. The price line uses buys only and stops at the 07:08 trades; the last segment runs to the $1 resolution. "Before the move" means before 07:00 UTC on December 28. The base-rate sample is every logged buy since 2026-09-11 at under 30¢ and under $10,000 whose market has resolved cleanly; 25,732 further buys in markets still open are excluded, which under-counts long-dated bets. Returns assume each buy is held to resolution and ignore later sells, so they measure the buy as a signal, not what the wallet earned. Wallet age is measured from the wallet's first on-chain trade to the time of the buy. A few wallets account for much of the young-wallet group: one holds 14 of its 40 largest positions. Wallet names are Polymarket's public pseudonyms; nothing here is a claim about who is behind a wallet or what they knew. Paper trading results are rounded to the dollar.</p>
+</article>
+</body>
+</html>
