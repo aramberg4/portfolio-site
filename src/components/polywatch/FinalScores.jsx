@@ -5,8 +5,8 @@ const FinalScores = ({ algos }) => {
   if (algos.length === 0) return null;
 
   return (
-    <div id="final-scores" className="scroll-mt-24 rounded-xl bg-gray-800 border border-gray-700 p-5">
-      <h2 className="font-semibold text-white">Retired algos: final scores</h2>
+    <div className="rounded-xl bg-gray-800 border border-gray-700 p-5">
+      <h2 className="text-xl font-bold text-white">Retired algos: final scores</h2>
       <p className="mt-1 mb-3 text-xs text-gray-500">
         Each started with $100 in paper money (scaled down from $10,000). None of them trade anymore.
       </p>
