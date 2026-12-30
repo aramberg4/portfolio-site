@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchAlgos, fetchEquity, fetchPositions, fetchFills, fetchRealEquity, fetchTraders, fetchRealTraders } from '../utils/polywatchApi';
+import { fetchAlgos, fetchEquity, fetchPositions, fetchFills, fetchRealEquity, fetchCoverage, fetchTraders, fetchRealTraders } from '../utils/polywatchApi';
 
 const POLL_MS = 60_000;
 
@@ -63,6 +63,12 @@ export function useEquitySeries(algoIds, days) {
 export function useRealEquity(days) {
   const { data } = usePolled(() => fetchRealEquity(days), [days]);
   return data;
+}
+
+/** Bets paper made since the real wallet went live; empty until loaded or if the API lacks them. */
+export function useCoverage() {
+  const { data } = usePolled(() => fetchCoverage(), []);
+  return data || [];
 }
 
 /** PnL from copying each trader. The two books load separately, so one failing leaves the other. */
