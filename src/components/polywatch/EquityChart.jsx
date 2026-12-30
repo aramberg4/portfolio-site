@@ -7,6 +7,7 @@ import { Line } from 'react-chartjs-2';
 import { useEquitySeries, useRealEquity } from '../../hooks/usePolywatch';
 import { ALGO_COLORS, FALLBACK_COLOR, REAL_COLOR, EXPERIMENT_V2, EXPERIMENT_V3, REAL_START, fmtUsdCents } from './format';
 import { HAND_PICKED_BACKTEST } from './handPickedBacktest';
+import Standings from './Standings';
 
 ChartJS.register(LinearScale, CategoryScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
@@ -41,9 +42,9 @@ const seamsPlugin = {
 };
 
 const RANGES = [
-  { label: '7d', days: 7 },
-  { label: '30d', days: 30 },
-  { label: 'All', days: 365 },
+  { label: '7d', days: 7, title: 'Last 7 days' },
+  { label: '30d', days: 30, title: 'Last 30 days' },
+  { label: 'All', days: 365, title: 'All time' },
 ];
 
 /** The first algo sets the time axis; the other lines are read at its timestamps. */
@@ -84,11 +85,16 @@ const EquityChart = ({ algos }) => {
   };
 
   const shows = (id) => algos.some((a) => a.id === id);
-  const datasets = algos.map((algo) =>
-    line(algo.name, ALGO_COLORS[algo.id] || FALLBACK_COLOR, series[algo.id] || [], algo.equity));
+  const rows = algos.map((algo) => ({
+    name: algo.name,
+    color: ALGO_COLORS[algo.id] || FALLBACK_COLOR,
+    points: series[algo.id] || [],
+    equity: algo.equity,
+  }));
   if (real?.series.length > 0) {
-    datasets.splice(1, 0, line('Real Top 10 Mirror', REAL_COLOR, real.series, real.equity));
+    rows.splice(1, 0, { name: 'Real Top 10 Mirror', color: REAL_COLOR, points: real.series, equity: real.equity });
   }
+  const datasets = rows.map((r) => line(r.name, r.color, r.points, r.equity));
   // Dashed and ending at launch, so it can't pass for the real paper line, which starts there.
   if (shows('hand-picked-mirror')) {
     const backtest = line('Hand-Picked (backtest)', ALGO_COLORS['hand-picked-mirror'], HAND_PICKED_BACKTEST);
@@ -132,50 +138,53 @@ const EquityChart = ({ algos }) => {
   };
 
   return (
-    <div className="rounded-xl bg-gray-800 border border-gray-700 p-4 min-w-0">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-semibold text-white">Equity curve</h2>
-        <div className="flex gap-1">
-          {RANGES.map((r) => (
-            <button
-              key={r.label}
-              type="button"
-              onClick={() => setDays(r.days)}
-              className={`px-2.5 py-1 rounded text-xs font-medium
-                ${days === r.days ? 'bg-gray-600 text-white' : 'bg-gray-900 text-gray-400 hover:text-gray-200'}`}
-            >
-              {r.label}
-            </button>
-          ))}
+    <div className="grid lg:grid-cols-[1fr_300px] gap-4">
+      <div className="rounded-xl bg-gray-800 border border-gray-700 p-4 min-w-0">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-semibold text-white">Equity curve</h2>
+          <div className="flex gap-1">
+            {RANGES.map((r) => (
+              <button
+                key={r.label}
+                type="button"
+                onClick={() => setDays(r.days)}
+                className={`px-2.5 py-1 rounded text-xs font-medium
+                  ${days === r.days ? 'bg-gray-600 text-white' : 'bg-gray-900 text-gray-400 hover:text-gray-200'}`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="relative h-72 lg:h-[420px]">
-        {loading && allTs.length === 0
-          ? <div className="h-full flex items-center justify-center text-gray-600">Loading…</div>
-          : <Line data={{ labels, datasets }} options={options} plugins={[seamsPlugin]} />}
-      </div>
-      <p className="mt-3 text-xs text-gray-400">
-        Real is my actual Polymarket US wallet, which started with $91.84 on December 20, 2026. It
-        only includes copied trades the bot could fill there. Paper is scaled down from a $10,000
-        start to $100. A real $100 would have done differently, because some copied trades would
-        fall below the minimum order size.
-      </p>
-      {shows('top-50-consensus') && (
-        <p className="mt-2 text-xs text-gray-400">
-          Top 50 and Top 100 Consensus are new paper experiments, started on December 29, 2026.
-          They bet only when 3 of the top 50, or 4 of the top 100, traders buy the same outcome
-          within 24 hours. Neither trades real money.
+        <div className="relative h-72 lg:h-[420px]">
+          {loading && allTs.length === 0
+            ? <div className="h-full flex items-center justify-center text-gray-600">Loading…</div>
+            : <Line data={{ labels, datasets }} options={options} plugins={[seamsPlugin]} />}
+        </div>
+        <p className="mt-3 text-xs text-gray-400">
+          Real is my actual Polymarket US wallet, which started with $91.84 on December 20, 2026. It
+          only includes copied trades the bot could fill there. Paper is scaled down from a $10,000
+          start to $100. A real $100 would have done differently, because some copied trades would
+          fall below the minimum order size.
         </p>
-      )}
-      {shows('hand-picked-mirror') && (
-        <p className="mt-2 text-xs text-gray-400">
-          Hand-Picked Mirror is another paper experiment, started on December 29, 2026. It copies
-          ten traders I chose and never swaps them out. Its dashed line is a backtest, not a track
-          record: I picked these traders in December 2026, after their results were known. It
-          replays the bets Top 10 Mirror copied from them, and holds open bets at cost, which hides
-          some of the ups and downs.
-        </p>
-      )}
+        {shows('top-50-consensus') && (
+          <p className="mt-2 text-xs text-gray-400">
+            Top 50 and Top 100 Consensus are new paper experiments, started on December 29, 2026.
+            They bet only when 3 of the top 50, or 4 of the top 100, traders buy the same outcome
+            within 24 hours. Neither trades real money.
+          </p>
+        )}
+        {shows('hand-picked-mirror') && (
+          <p className="mt-2 text-xs text-gray-400">
+            Hand-Picked Mirror is another paper experiment, started on December 29, 2026. It copies
+            ten traders I chose and never swaps them out. Its dashed line is a backtest, not a track
+            record: I picked these traders in December 2026, after their results were known. It
+            replays the bets Top 10 Mirror copied from them, and holds open bets at cost, which hides
+            some of the ups and downs.
+          </p>
+        )}
+      </div>
+      <Standings rows={rows} rangeLabel={RANGES.find((r) => r.days === days).title} />
     </div>
   );
 };
