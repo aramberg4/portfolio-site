@@ -23,9 +23,11 @@ const Polywatch = () => {
   const { algos: allAlgos, error, loading } = useAlgos();
   // Retired algos (API status 'retired') only appear in the final scores table.
   const retiredAlgos = allAlgos.filter((a) => a.status === 'retired');
-  // Only Top 10 is featured. Other active algos are in the API but not shown here.
+  // The page is about Top 10. The consensus algos only get a line on the equity chart.
   const algo = allAlgos.find((a) => a.id === 'top-10-mirror') ?? null;
-  const algos = algo ? [algo] : [];
+  const consensusAlgos = ['top-50-consensus', 'top-100-consensus']
+    .map((id) => allAlgos.find((a) => a.id === id && a.status !== 'retired'))
+    .filter(Boolean);
   const { traders, realTraders, loading: tradersLoading } = useTraderPnl(algo?.id ?? null);
   const { openPositions, closedPositions, loading: positionsLoading } = useAlgoDetail(algo?.id ?? null);
 
@@ -73,9 +75,9 @@ const Polywatch = () => {
         <>
           <TabList tabs={TABS} active={tab} onSelect={selectTab} />
           <TabPanel id="overview" active={tab}>
-            {algos.length > 0 && (
+            {algo && (
               <div className="mb-4">
-                <EquityChart algos={algos} />
+                <EquityChart algos={[algo, ...consensusAlgos]} />
               </div>
             )}
             {algo && (
@@ -83,7 +85,7 @@ const Polywatch = () => {
                 <ReturnChart algo={algo} />
               </div>
             )}
-            <FillTicker algos={algos} />
+            {algo && <FillTicker algos={[algo]} />}
             <AlgoStats algo={algo} />
             <Leaderboard algo={algo} traders={traders} realTraders={realTraders} />
           </TabPanel>

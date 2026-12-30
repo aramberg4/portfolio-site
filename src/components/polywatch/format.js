@@ -29,6 +29,8 @@ export const REAL_START = Date.UTC(2026, 11, 20, 19, 48, 29) / 1000;
 
 export const ALGO_COLORS = {
   'top-10-mirror': { bg: '#0891B2', border: '#0E7490' },
+  'top-50-consensus': { bg: '#A78BFA', border: '#A78BFA' },
+  'top-100-consensus': { bg: '#F472B6', border: '#F472B6' },
 };
 
 export const REAL_COLOR = { bg: '#F59E0B', border: '#F59E0B' };
