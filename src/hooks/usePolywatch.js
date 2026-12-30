@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchAlgos, fetchEquity, fetchPositions, fetchFills, fetchRealEquity } from '../utils/polywatchApi';
+import { fetchAlgos, fetchEquity, fetchPositions, fetchFills, fetchRealEquity, fetchTraders, fetchRealTraders } from '../utils/polywatchApi';
 
 const POLL_MS = 60_000;
 
@@ -63,6 +63,13 @@ export function useEquitySeries(algoIds, days) {
 export function useRealEquity(days) {
   const { data } = usePolled(() => fetchRealEquity(days), [days]);
   return data;
+}
+
+/** PnL from copying each trader. The two books load separately, so one failing leaves the other. */
+export function useTraderPnl(algoId) {
+  const { data: traders, loading } = usePolled(async () => (algoId ? fetchTraders(algoId) : []), [algoId]);
+  const { data: realTraders } = usePolled(() => fetchRealTraders(), []);
+  return { traders: traders || [], realTraders: realTraders || [], loading };
 }
 
 export function useRecentFills(algoIds) {
