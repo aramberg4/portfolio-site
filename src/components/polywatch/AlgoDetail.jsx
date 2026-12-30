@@ -43,11 +43,8 @@ const Card = ({ children }) => (
   <div className="rounded-xl bg-gray-800 border border-gray-700 p-5 mb-8">{children}</div>
 );
 
-export const AlgoStats = ({ algo, closedPositions: settled }) => {
+export const AlgoStats = ({ algo }) => {
   if (!algo) return null;
-
-  const best = settled.reduce((m, p) => (m == null || p.realizedPnl > m.realizedPnl ? p : m), null);
-  const worst = settled.reduce((m, p) => (m == null || p.realizedPnl < m.realizedPnl ? p : m), null);
 
   return (
     <Card>
@@ -61,8 +58,8 @@ export const AlgoStats = ({ algo, closedPositions: settled }) => {
         <Stat label="Max drawdown" value={fmtPct(-algo.maxDrawdown)} className="text-gray-300" />
         <Stat
           label="Best / worst trade"
-          value={settled.length === 0 ? '—'
-            : `${fmtSignedUsd(best.realizedPnl)} / ${fmtSignedUsd(worst.realizedPnl)}`}
+          value={algo.bestTrade == null ? '—'
+            : `${fmtSignedUsd(algo.bestTrade)} / ${fmtSignedUsd(algo.worstTrade)}`}
           className="text-gray-300"
         />
       </div>
@@ -96,6 +93,9 @@ export const OpenPositions = ({ openPositions, loading }) => (
 );
 
 export const ClosedTrades = ({ algo, closedPositions: settled, loading }) => {
+  // The API sends only the latest trades; the count covers all of them.
+  const total = algo?.settledCount ?? settled.length;
+
   // Trader name for the Source column: enriched pseudonym from the API, else
   // the mirror roster's leaderboard name, else the shortened wallet address.
   const rosterName = new Map((algo?.config?.roster ?? []).map((r) => [r.wallet, r.name]));
@@ -103,7 +103,10 @@ export const ClosedTrades = ({ algo, closedPositions: settled, loading }) => {
 
   return (
     <Card>
-      <h2 className="mb-2 text-xl font-bold text-white">Closed trades ({settled.length})</h2>
+      <h2 className="mb-2 text-xl font-bold text-white">Closed trades ({total.toLocaleString('en-US')})</h2>
+      {settled.length > 0 && total > settled.length && (
+        <p className="mb-2 text-sm text-gray-400">Showing the latest {settled.length}.</p>
+      )}
       <Table
         headers={['Market', 'Outcome', 'Entry → Exit', 'PnL', 'Exit', 'Source']}
         empty={loading ? 'Loading…' : 'Nothing settled yet'}

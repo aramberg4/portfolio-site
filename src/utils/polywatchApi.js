@@ -13,6 +13,7 @@ const PAPER_SCALE = 1 / 100;
 const PAPER_AMOUNTS = [
   'startingCash', 'cash', 'equity', 'positionsValue', 'realizedPnl', 'unrealizedPnl',
   'openExposure', 'costBasis', 'shares', 'usdc', 'pnl', 'staked',
+  'bestTrade', 'worstTrade',
 ];
 
 const scalePaper = (row) => {
