@@ -1,17 +1,42 @@
-import React from 'react';
-import { useAlgos } from '../../hooks/usePolywatch';
+import React, { useEffect } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useAlgoDetail, useAlgos, useTraderPnl } from '../../hooks/usePolywatch';
 import { EXPERIMENT_START } from './format';
 import EquityChart from './EquityChart';
 import Leaderboard from './Leaderboard';
+import TraderPnl from './TraderPnl';
 import FillTicker from './FillTicker';
-import AlgoDetail from './AlgoDetail';
+import { AlgoStats, ClosedTrades, OpenPositions } from './AlgoDetail';
 import FinalScores from './FinalScores';
+import { TabList, TabPanel } from './Tabs';
+
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'open', label: 'Open positions' },
+  { id: 'closed', label: 'Closed trades' },
+  { id: 'traders', label: 'All-Time PnL by Trader' },
+];
 
 const Polywatch = () => {
   const { algos: allAlgos, error, loading } = useAlgos();
   // Retired algos (API status 'retired') only appear in the final scores table.
   const algos = allAlgos.filter((a) => a.status !== 'retired');
   const retiredAlgos = allAlgos.filter((a) => a.status === 'retired');
+  const algo = algos[0] ?? null;
+  const { traders, realTraders, loading: tradersLoading } = useTraderPnl(algo?.id ?? null);
+  const { openPositions, closedPositions, loading: positionsLoading } = useAlgoDetail(algo?.id ?? null);
+
+  // The tab lives in the URL (?tab=closed) so it survives a refresh and can be linked.
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? TABS[0].id;
+  const selectTab = (id) => setParams(id === TABS[0].id ? {} : { tab: id }, { replace: true });
+
+  // The router doesn't scroll to #final-scores itself, and the section only exists once loaded.
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash && !loading) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, key, loading]);
+
   const day = Math.max(1, Math.ceil((Date.now() / 1000 - EXPERIMENT_START) / 86400));
 
   return (
@@ -30,9 +55,9 @@ const Polywatch = () => {
           with $100 on July 28, 2026 (scaled down from $10,000, the figure older write-ups use).
           The real version has traded my own money since December 20, 2026. Six other paper
           algorithms are now retired:{' '}
-          <a href="#final-scores" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
+          <Link to={{ search: '', hash: 'final-scores' }} className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
             see their final scores
-          </a>
+          </Link>
           .{' '}
           <a href="/polywatch-day100" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
             Read the day-100 write-up →
@@ -47,15 +72,31 @@ const Polywatch = () => {
       )}
       {loading && <div className="text-gray-500">Loading…</div>}
 
-      <Leaderboard algo={algos[0] ?? null} />
-      {algos.length > 0 && (
-        <div className="mb-4">
-          <EquityChart algos={algos} />
-        </div>
+      {allAlgos.length > 0 && (
+        <>
+          <TabList tabs={TABS} active={tab} onSelect={selectTab} />
+          <TabPanel id="overview" active={tab}>
+            <Leaderboard algo={algo} traders={traders} />
+            {algos.length > 0 && (
+              <div className="mb-4">
+                <EquityChart algos={algos} />
+              </div>
+            )}
+            <FillTicker algos={algos} />
+            <AlgoStats algo={algo} closedPositions={closedPositions} />
+            <FinalScores algos={retiredAlgos} />
+          </TabPanel>
+          <TabPanel id="open" active={tab}>
+            <OpenPositions openPositions={openPositions} loading={positionsLoading} />
+          </TabPanel>
+          <TabPanel id="closed" active={tab}>
+            <ClosedTrades algo={algo} closedPositions={closedPositions} loading={positionsLoading} />
+          </TabPanel>
+          <TabPanel id="traders" active={tab}>
+            <TraderPnl algo={algo} traders={traders} realTraders={realTraders} loading={tradersLoading} />
+          </TabPanel>
+        </>
       )}
-      <FillTicker algos={algos} />
-      <AlgoDetail algo={algos[0] ?? null} />
-      <FinalScores algos={retiredAlgos} />
       </div>
     </div>
   );

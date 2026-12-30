@@ -12,7 +12,7 @@ async function get(path) {
 const PAPER_SCALE = 1 / 100;
 const PAPER_AMOUNTS = [
   'startingCash', 'cash', 'equity', 'positionsValue', 'realizedPnl', 'unrealizedPnl',
-  'openExposure', 'costBasis', 'shares', 'usdc',
+  'openExposure', 'costBasis', 'shares', 'usdc', 'pnl', 'staked',
 ];
 
 const scalePaper = (row) => {
@@ -30,5 +30,9 @@ export const fetchEquity = (id, days = 30) => getPaper(`/api/algos/${id}/equity?
 export const fetchPositions = (id, status = 'open') => getPaper(`/api/algos/${id}/positions?status=${status}`);
 export const fetchFills = (id, limit = 100) => getPaper(`/api/algos/${id}/fills?limit=${limit}`);
 
+export const fetchTraders = (id) => getPaper(`/api/algos/${id}/traders`);
+
 // The real wallet: actual dollars, not scaled.
 export const fetchRealEquity = (days = 30) => get(`/api/live/equity?days=${days}`);
+// Per trader, the real wallet is percentages only.
+export const fetchRealTraders = () => get('/api/live/traders?mode=live');

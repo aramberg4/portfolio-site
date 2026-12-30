@@ -1,5 +1,4 @@
 import React from 'react';
-import { useAlgoDetail } from '../../hooks/usePolywatch';
 import { fmtUsdCents, fmtSignedUsd, fmtPct, fmtPrice, pnlClass } from './format';
 
 const shortWallet = (w) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : '—');
@@ -40,21 +39,18 @@ const Table = ({ headers, children, empty }) => (
   </div>
 );
 
-const AlgoDetail = ({ algo }) => {
-  const { openPositions, closedPositions, loading } = useAlgoDetail(algo?.id ?? null);
+const Card = ({ children }) => (
+  <div className="rounded-xl bg-gray-800 border border-gray-700 p-5 mb-8">{children}</div>
+);
+
+export const AlgoStats = ({ algo, closedPositions: settled }) => {
   if (!algo) return null;
 
-  const settled = closedPositions;
   const best = settled.reduce((m, p) => (m == null || p.realizedPnl > m.realizedPnl ? p : m), null);
   const worst = settled.reduce((m, p) => (m == null || p.realizedPnl < m.realizedPnl ? p : m), null);
 
-  // Trader name for the Source column: enriched pseudonym from the API, else
-  // the mirror roster's leaderboard name, else the shortened wallet address.
-  const rosterName = new Map((algo.config?.roster ?? []).map((r) => [r.wallet, r.name]));
-  const sourceLabel = (p) => p.sourceName || rosterName.get(p.sourceWallet) || shortWallet(p.sourceWallet);
-
   return (
-    <div className="rounded-xl bg-gray-800 border border-gray-700 p-5 mb-8">
+    <Card>
       <h2 className="text-xl font-bold text-white">{algo.name}</h2>
       <p className="mt-1 text-sm text-gray-400 max-w-3xl">{algo.description}</p>
 
@@ -70,29 +66,44 @@ const AlgoDetail = ({ algo }) => {
           className="text-gray-300"
         />
       </div>
+    </Card>
+  );
+};
 
-      <h3 className="mt-6 mb-2 font-semibold text-white">Open positions ({openPositions.length})</h3>
-      <Table
-        headers={['Market', 'Outcome', 'Entry', 'Mark', 'Unrealized', 'Age']}
-        empty={loading ? 'Loading…' : 'No open positions'}
-      >
-        {openPositions.map((p) => {
-          const mark = p.lastMark ?? p.avgEntryPrice;
-          const upnl = p.shares * (mark - p.avgEntryPrice);
-          return (
-            <tr key={p.id} className="text-gray-300">
-              <td className="py-2 pr-4 max-w-xs truncate">{p.marketTitle || p.marketSlug}</td>
-              <td className="py-2 pr-4">{p.outcome}</td>
-              <td className="py-2 pr-4">{fmtPrice(p.avgEntryPrice)}</td>
-              <td className="py-2 pr-4">{p.lastMark == null ? '—' : fmtPrice(p.lastMark)}</td>
-              <td className={`py-2 pr-4 ${pnlClass(upnl)}`}>{fmtSignedUsd(upnl)}</td>
-              <td className="py-2 pr-4 text-gray-500">{ageDays(p.openedAt)}</td>
-            </tr>
-          );
-        })}
-      </Table>
+export const OpenPositions = ({ openPositions, loading }) => (
+  <Card>
+    <h2 className="mb-2 text-xl font-bold text-white">Open positions ({openPositions.length})</h2>
+    <Table
+      headers={['Market', 'Outcome', 'Entry', 'Mark', 'Unrealized', 'Age']}
+      empty={loading ? 'Loading…' : 'No open positions'}
+    >
+      {openPositions.map((p) => {
+        const mark = p.lastMark ?? p.avgEntryPrice;
+        const upnl = p.shares * (mark - p.avgEntryPrice);
+        return (
+          <tr key={p.id} className="text-gray-300">
+            <td className="py-2 pr-4 max-w-xs truncate">{p.marketTitle || p.marketSlug}</td>
+            <td className="py-2 pr-4">{p.outcome}</td>
+            <td className="py-2 pr-4">{fmtPrice(p.avgEntryPrice)}</td>
+            <td className="py-2 pr-4">{p.lastMark == null ? '—' : fmtPrice(p.lastMark)}</td>
+            <td className={`py-2 pr-4 ${pnlClass(upnl)}`}>{fmtSignedUsd(upnl)}</td>
+            <td className="py-2 pr-4 text-gray-500">{ageDays(p.openedAt)}</td>
+          </tr>
+        );
+      })}
+    </Table>
+  </Card>
+);
 
-      <h3 className="mt-6 mb-2 font-semibold text-white">Closed trades ({settled.length})</h3>
+export const ClosedTrades = ({ algo, closedPositions: settled, loading }) => {
+  // Trader name for the Source column: enriched pseudonym from the API, else
+  // the mirror roster's leaderboard name, else the shortened wallet address.
+  const rosterName = new Map((algo?.config?.roster ?? []).map((r) => [r.wallet, r.name]));
+  const sourceLabel = (p) => p.sourceName || rosterName.get(p.sourceWallet) || shortWallet(p.sourceWallet);
+
+  return (
+    <Card>
+      <h2 className="mb-2 text-xl font-bold text-white">Closed trades ({settled.length})</h2>
       <Table
         headers={['Market', 'Outcome', 'Entry → Exit', 'PnL', 'Exit', 'Source']}
         empty={loading ? 'Loading…' : 'Nothing settled yet'}
@@ -108,8 +119,6 @@ const AlgoDetail = ({ algo }) => {
           </tr>
         ))}
       </Table>
-    </div>
+    </Card>
   );
 };
-
-export default AlgoDetail;

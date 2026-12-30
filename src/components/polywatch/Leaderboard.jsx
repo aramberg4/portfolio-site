@@ -1,5 +1,6 @@
 import React from 'react';
-import { fmtUsdCents, pnlClass } from './format';
+import { fmtPct, fmtSignedUsd, fmtUsdCents, pnlClass } from './format';
+import { displayName, profileUrl } from './traderLinks';
 
 const SEATS = 10;
 
@@ -40,31 +41,25 @@ const MarketTag = ({ market }) => {
   );
 };
 
-// Traders without a username get an address as their name, sometimes with an
-// id appended. Show those shortened; the link still uses the full name.
-const displayName = ({ name, wallet }) =>
-  (!name || /^0x[0-9a-f]{8,}/i.test(name) ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : name);
-
-// A name cut to the start of the address isn't a real profile name.
-const profileUrl = ({ name, wallet }) =>
-  (!name || wallet.startsWith(name.toLowerCase())
-    ? `https://polymarket.com/profile/${wallet}`
-    : `https://polymarket.com/@${encodeURIComponent(name)}`);
-
-const Leaderboard = ({ algo }) => {
+const Leaderboard = ({ algo, traders }) => {
   const roster = algo?.config?.roster ?? [];
   if (roster.length === 0) return null;
   const profiles = algo.config.profiles ?? {};
+  const copied = new Map(traders.map((t) => [t.wallet, t]));
   const firstOpen = roster.length + 1;
 
   return (
     <section aria-labelledby="leaderboard-heading" className="mb-8 rounded-xl bg-gray-800 border border-gray-700 p-5 sm:p-6">
       <h2 id="leaderboard-heading" className="text-2xl font-bold text-white">Top 10 Leaderboard</h2>
-      <p className="mt-1 text-sm text-gray-400">The traders Top 10 Mirror is copying right now.</p>
+      <p className="mt-1 text-sm text-gray-400">
+        The traders Top 10 Mirror is copying right now. Lifetime PnL is their own; paper PnL is
+        what copying them has made or lost.
+      </p>
 
       <ol className="mt-4 divide-y divide-gray-700">
         {roster.map((trader, i) => {
           const { lifetimePnl, topMarkets } = profiles[trader.wallet] ?? {};
+          const ours = copied.get(trader.wallet);
           return (
             <li
               key={trader.wallet}
@@ -89,12 +84,20 @@ const Leaderboard = ({ algo }) => {
               </span>
               <span className="col-start-2 text-gray-400 lg:col-start-auto lg:text-right">
                 {lifetimePnl != null && (
-                  <>
+                  <span className="block">
                     Lifetime PnL:{' '}
                     <span className={`font-semibold tabular-nums ${pnlClass(lifetimePnl)}`}>
                       {fmtUsdCents(lifetimePnl)}
                     </span>
-                  </>
+                  </span>
+                )}
+                {ours && (
+                  <span className="block text-sm">
+                    Paper PnL:{' '}
+                    <span className={`font-semibold tabular-nums ${pnlClass(ours.pnl)}`}>
+                      {fmtSignedUsd(ours.pnl)} ({fmtPct(ours.returnPct)})
+                    </span>
+                  </span>
                 )}
               </span>
             </li>
