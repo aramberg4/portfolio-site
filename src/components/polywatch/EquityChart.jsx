@@ -6,6 +6,7 @@ import {
 import { Line } from 'react-chartjs-2';
 import { useEquitySeries, useRealEquity } from '../../hooks/usePolywatch';
 import { ALGO_COLORS, FALLBACK_COLOR, REAL_COLOR, EXPERIMENT_V2, EXPERIMENT_V3, REAL_START, fmtUsdCents } from './format';
+import { HAND_PICKED_BACKTEST } from './handPickedBacktest';
 
 ChartJS.register(LinearScale, CategoryScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
@@ -82,10 +83,21 @@ const EquityChart = ({ algos }) => {
     };
   };
 
+  const shows = (id) => algos.some((a) => a.id === id);
   const datasets = algos.map((algo) =>
     line(algo.name, ALGO_COLORS[algo.id] || FALLBACK_COLOR, series[algo.id] || [], algo.equity));
   if (real?.series.length > 0) {
     datasets.splice(1, 0, line('Real Top 10 Mirror', REAL_COLOR, real.series, real.equity));
+  }
+  // Dashed and ending at launch, so it can't pass for the real paper line, which starts there.
+  if (shows('hand-picked-mirror')) {
+    const backtest = line('Hand-Picked (backtest)', ALGO_COLORS['hand-picked-mirror'], HAND_PICKED_BACKTEST);
+    const launch = allTs.findIndex((ts) => ts >= HAND_PICKED_BACKTEST.at(-1).ts);
+    datasets.push({
+      ...backtest,
+      data: backtest.data.map((v, i) => (launch >= 0 && i > launch ? null : v)),
+      borderDash: [6, 4],
+    });
   }
 
   // First snapshot at or after each seam. A seam older than the visible range
@@ -148,11 +160,20 @@ const EquityChart = ({ algos }) => {
         start to $100. A real $100 would have done differently, because some copied trades would
         fall below the minimum order size.
       </p>
-      {algos.length > 1 && (
+      {shows('top-50-consensus') && (
         <p className="mt-2 text-xs text-gray-400">
           Top 50 and Top 100 Consensus are new paper experiments, started on December 29, 2026.
           They bet only when 3 of the top 50, or 4 of the top 100, traders buy the same outcome
           within 24 hours. Neither trades real money.
+        </p>
+      )}
+      {shows('hand-picked-mirror') && (
+        <p className="mt-2 text-xs text-gray-400">
+          Hand-Picked Mirror is another paper experiment, started on December 29, 2026. It copies
+          ten traders I chose and never swaps them out. Its dashed line is a backtest, not a track
+          record: I picked these traders in December 2026, after their results were known. It
+          replays the bets Top 10 Mirror copied from them, and holds open bets at cost, which hides
+          some of the ups and downs.
         </p>
       )}
     </div>
