@@ -22,9 +22,10 @@ const TABS = [
 const Polywatch = () => {
   const { algos: allAlgos, error, loading } = useAlgos();
   // Retired algos (API status 'retired') only appear in the final scores table.
-  const algos = allAlgos.filter((a) => a.status !== 'retired');
   const retiredAlgos = allAlgos.filter((a) => a.status === 'retired');
-  const algo = algos[0] ?? null;
+  // Only Top 10 is featured. Other active algos are in the API but not shown here.
+  const algo = allAlgos.find((a) => a.id === 'top-10-mirror') ?? null;
+  const algos = algo ? [algo] : [];
   const { traders, realTraders, loading: tradersLoading } = useTraderPnl(algo?.id ?? null);
   const { openPositions, closedPositions, loading: positionsLoading } = useAlgoDetail(algo?.id ?? null);
 
