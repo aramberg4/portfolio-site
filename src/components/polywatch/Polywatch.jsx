@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAlgoDetail, useAlgos, useTraderPnl } from '../../hooks/usePolywatch';
 import { EXPERIMENT_START } from './format';
 import EquityChart from './EquityChart';
+import ReturnChart from './ReturnChart';
 import Leaderboard from './Leaderboard';
 import TraderPnl from './TraderPnl';
 import FillTicker from './FillTicker';
@@ -74,6 +75,11 @@ const Polywatch = () => {
             {algos.length > 0 && (
               <div className="mb-4">
                 <EquityChart algos={algos} />
+              </div>
+            )}
+            {algo && (
+              <div className="mb-4">
+                <ReturnChart algo={algo} />
               </div>
             )}
             <FillTicker algos={algos} />
