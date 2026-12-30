@@ -57,11 +57,6 @@ const AlgoDetail = ({ algo }) => {
     <div className="rounded-xl bg-gray-800 border border-gray-700 p-5 mb-8">
       <h2 className="text-xl font-bold text-white">{algo.name}</h2>
       <p className="mt-1 text-sm text-gray-400 max-w-3xl">{algo.description}</p>
-      {algo.config?.roster?.length > 0 && (
-        <p className="mt-1 text-xs text-gray-500">
-          Mirroring: {algo.config.roster.map((r) => r.name).join(', ')}
-        </p>
-      )}
 
       <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
         <Stat label="Equity" value={fmtUsd(algo.equity)} />
