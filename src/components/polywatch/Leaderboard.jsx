@@ -41,25 +41,28 @@ const MarketTag = ({ market }) => {
   );
 };
 
-const Leaderboard = ({ algo, traders }) => {
+const Leaderboard = ({ algo, traders, realTraders }) => {
   const roster = algo?.config?.roster ?? [];
   if (roster.length === 0) return null;
   const profiles = algo.config.profiles ?? {};
   const copied = new Map(traders.map((t) => [t.wallet, t]));
+  const realCopied = new Map(realTraders.map((t) => [t.wallet, t]));
   const firstOpen = roster.length + 1;
 
   return (
     <section aria-labelledby="leaderboard-heading" className="mb-8 rounded-xl bg-gray-800 border border-gray-700 p-5 sm:p-6">
       <h2 id="leaderboard-heading" className="text-2xl font-bold text-white">Top 10 Leaderboard</h2>
       <p className="mt-1 text-sm text-gray-400">
-        The traders Top 10 Mirror is copying right now. Lifetime PnL is their own; paper PnL is
-        what copying them has made or lost.
+        The traders Top 10 Mirror is copying right now. Lifetime PnL is their own; paper and
+        real PnL are what copying them has made or lost. Real is my actual wallet since
+        December 20, after fees, as a percentage of what it bet.
       </p>
 
       <ol className="mt-4 divide-y divide-gray-700">
         {roster.map((trader, i) => {
           const { lifetimePnl, topMarkets } = profiles[trader.wallet] ?? {};
           const ours = copied.get(trader.wallet);
+          const real = realCopied.get(trader.wallet);
           return (
             <li
               key={trader.wallet}
@@ -97,6 +100,19 @@ const Leaderboard = ({ algo, traders }) => {
                     <span className={`font-semibold tabular-nums ${pnlClass(ours.pnl)}`}>
                       {fmtSignedUsd(ours.pnl)} ({fmtPct(ours.returnPct)})
                     </span>
+                  </span>
+                )}
+                {realTraders.length > 0 && (
+                  <span className="block text-sm">
+                    Real PnL:{' '}
+                    {real?.pnlPct != null ? (
+                      <>
+                        <span className={`font-semibold tabular-nums ${pnlClass(real.pnlPct)}`}>
+                          {fmtPct(real.pnlPct / 100)}
+                        </span>
+                        {` on ${real.positions} ${real.positions === 1 ? 'bet' : 'bets'}`}
+                      </>
+                    ) : 'no bets yet'}
                   </span>
                 )}
               </span>

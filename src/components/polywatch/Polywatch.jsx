@@ -84,7 +84,7 @@ const Polywatch = () => {
             )}
             <FillTicker algos={algos} />
             <AlgoStats algo={algo} />
-            <Leaderboard algo={algo} traders={traders} />
+            <Leaderboard algo={algo} traders={traders} realTraders={realTraders} />
           </TabPanel>
           <TabPanel id="open" active={tab}>
             <OpenPositions openPositions={openPositions} loading={positionsLoading} />
