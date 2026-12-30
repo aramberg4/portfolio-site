@@ -31,6 +31,7 @@ export const ALGO_COLORS = {
   'top-10-mirror': { bg: '#0891B2', border: '#0E7490' },
   'top-50-consensus': { bg: '#A78BFA', border: '#A78BFA' },
   'top-100-consensus': { bg: '#F472B6', border: '#F472B6' },
+  'hand-picked-mirror': { bg: '#34D399', border: '#34D399' },
 };
 
 export const REAL_COLOR = { bg: '#F59E0B', border: '#F59E0B' };
