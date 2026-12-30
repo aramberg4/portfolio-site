@@ -4,14 +4,14 @@ import {
   PointElement, Tooltip, Legend,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { useEquitySeries } from '../../hooks/usePolywatch';
-import { ALGO_COLORS, FALLBACK_COLOR, EXPERIMENT_V2, EXPERIMENT_V3, fmtUsd } from './format';
+import { useEquitySeries, useRealEquity } from '../../hooks/usePolywatch';
+import { ALGO_COLORS, FALLBACK_COLOR, REAL_COLOR, EXPERIMENT_V2, EXPERIMENT_V3, REAL_START, fmtUsdCents } from './format';
 
 ChartJS.register(LinearScale, CategoryScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
 // Dashed amber seams at experiment regime changes — v2 (new T0 for Insider
 // Echo / Sharp Follow), v3 (day-33 risk overhaul: event caps, exit stacks,
-// favorite-fade guard). Marks arrive via options.plugins.seams.marks.
+// favorite-fade guard), and the real wallet's first day. Marks arrive via options.plugins.seams.marks.
 const seamsPlugin = {
   id: 'seams',
   afterDraw(chart, _args, opts) {
@@ -49,6 +49,7 @@ const EquityChart = ({ algos }) => {
   const [days, setDays] = useState(30);
   const algoIds = algos.map((a) => a.id);
   const { series, loading } = useEquitySeries(algoIds, days);
+  const real = useRealEquity(days);
 
   // Union of timestamps across algos, as labels. Snapshots are only written
   // hourly (plus on fills), so append a live "now" point from the 60s-polled
@@ -84,11 +85,33 @@ const EquityChart = ({ algos }) => {
     };
   });
 
+  // The real wallet, read at the paper curve's timestamps so adding it doesn't
+  // stretch the axis. Null before it went live, so its line starts there.
+  if (real?.series.length > 0) {
+    let i = -1;
+    const data = allTs.map((ts) => {
+      if (ts === nowTs) return real.equity;
+      while (i + 1 < real.series.length && real.series[i + 1].ts <= ts) i += 1;
+      return i < 0 ? null : real.series[i].equity;
+    });
+    datasets.push({
+      label: 'Real Top 10 Mirror',
+      data,
+      borderColor: REAL_COLOR.border,
+      backgroundColor: REAL_COLOR.bg,
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHitRadius: 8,
+      tension: 0.2,
+    });
+  }
+
   // First snapshot at or after each seam. A seam older than the visible range
   // gets −1 (not drawn) — otherwise findIndex would clamp it to the left edge.
   const seamMarks = [
     { ts: EXPERIMENT_V2, label: 'v2 reset' },
     { ts: EXPERIMENT_V3, label: 'v3' },
+    { ts: REAL_START, label: 'Real starts trading' },
   ].map(({ ts, label }) => ({
     index: allTs.length > 0 && ts >= allTs[0] ? allTs.findIndex((t) => t >= ts) : -1,
     label,
@@ -101,14 +124,14 @@ const EquityChart = ({ algos }) => {
     plugins: {
       legend: { labels: { color: '#D1D5DB', boxWidth: 12 } },
       tooltip: {
-        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtUsd(ctx.parsed.y)}` },
+        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtUsdCents(ctx.parsed.y)}` },
       },
       seams: { marks: seamMarks },
     },
     scales: {
       x: { ticks: { color: '#6B7280', maxTicksLimit: 8 }, grid: { color: '#1F2937' } },
       y: {
-        ticks: { color: '#6B7280', callback: (v) => fmtUsd(v) },
+        ticks: { color: '#6B7280', callback: (v) => `$${v.toLocaleString('en-US')}` },
         grid: { color: '#1F2937' },
       },
     },
@@ -137,6 +160,12 @@ const EquityChart = ({ algos }) => {
           ? <div className="h-full flex items-center justify-center text-gray-600">Loading…</div>
           : <Line data={{ labels, datasets }} options={options} plugins={[seamsPlugin]} />}
       </div>
+      <p className="mt-3 text-xs text-gray-400">
+        Real is my actual Polymarket US wallet, which started with $91.84 on December 20, 2026. It
+        only includes copied trades the bot could fill there. Paper is scaled down from a $10,000
+        start to $100. A real $100 would have done differently, because some copied trades would
+        fall below the minimum order size.
+      </p>
     </div>
   );
 };

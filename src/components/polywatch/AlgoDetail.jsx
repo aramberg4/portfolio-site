@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAlgoDetail } from '../../hooks/usePolywatch';
-import { fmtUsd, fmtSignedUsd, fmtPct, fmtPrice, pnlClass } from './format';
+import { fmtUsdCents, fmtSignedUsd, fmtPct, fmtPrice, pnlClass } from './format';
 
 const shortWallet = (w) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : '—');
 
@@ -59,7 +59,7 @@ const AlgoDetail = ({ algo }) => {
       <p className="mt-1 text-sm text-gray-400 max-w-3xl">{algo.description}</p>
 
       <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
-        <Stat label="Equity" value={fmtUsd(algo.equity)} />
+        <Stat label="Equity" value={fmtUsdCents(algo.equity)} />
         <Stat label="Return" value={fmtPct(algo.returnPct)} className={pnlClass(algo.returnPct)} />
         <Stat label="Unrealized PnL" value={fmtSignedUsd(algo.unrealizedPnl)} className={pnlClass(algo.unrealizedPnl)} />
         <Stat label="Max drawdown" value={fmtPct(-algo.maxDrawdown)} className="text-gray-300" />

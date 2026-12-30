@@ -6,7 +6,29 @@ async function get(path) {
   return res.json();
 }
 
-export const fetchAlgos = () => get('/api/algos');
-export const fetchEquity = (id, days = 30) => get(`/api/algos/${id}/equity?days=${days}`);
-export const fetchPositions = (id, status = 'open') => get(`/api/algos/${id}/positions?status=${status}`);
-export const fetchFills = (id, limit = 100) => get(`/api/algos/${id}/fills?limit=${limit}`);
+// The paper books trade a $10,000 bankroll; the site shows them as if they had
+// started with $100, so they sit on the same scale as the real wallet. Only
+// amounts and share counts scale, never prices or percentages.
+const PAPER_SCALE = 1 / 100;
+const PAPER_AMOUNTS = [
+  'startingCash', 'cash', 'equity', 'positionsValue', 'realizedPnl', 'unrealizedPnl',
+  'openExposure', 'costBasis', 'shares', 'usdc',
+];
+
+const scalePaper = (row) => {
+  const scaled = { ...row };
+  for (const key of PAPER_AMOUNTS) {
+    if (typeof row[key] === 'number') scaled[key] = row[key] * PAPER_SCALE;
+  }
+  return scaled;
+};
+
+const getPaper = async (path) => (await get(path)).map(scalePaper);
+
+export const fetchAlgos = () => getPaper('/api/algos');
+export const fetchEquity = (id, days = 30) => getPaper(`/api/algos/${id}/equity?days=${days}`);
+export const fetchPositions = (id, status = 'open') => getPaper(`/api/algos/${id}/positions?status=${status}`);
+export const fetchFills = (id, limit = 100) => getPaper(`/api/algos/${id}/fills?limit=${limit}`);
+
+// The real wallet: actual dollars, not scaled.
+export const fetchRealEquity = (days = 30) => get(`/api/live/equity?days=${days}`);
