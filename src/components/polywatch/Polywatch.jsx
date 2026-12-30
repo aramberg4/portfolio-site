@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import React from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAlgoDetail, useAlgos, useTraderPnl } from '../../hooks/usePolywatch';
 import { EXPERIMENT_START } from './format';
 import EquityChart from './EquityChart';
@@ -15,6 +15,7 @@ const TABS = [
   { id: 'open', label: 'Open positions' },
   { id: 'closed', label: 'Closed trades' },
   { id: 'traders', label: 'All-Time PnL by Trader' },
+  { id: 'retired', label: 'Retired algos' },
 ];
 
 const Polywatch = () => {
@@ -30,12 +31,6 @@ const Polywatch = () => {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? TABS[0].id;
   const selectTab = (id) => setParams(id === TABS[0].id ? {} : { tab: id }, { replace: true });
-
-  // The router doesn't scroll to #final-scores itself, and the section only exists once loaded.
-  const { hash, key } = useLocation();
-  useEffect(() => {
-    if (hash && !loading) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, key, loading]);
 
   const day = Math.max(1, Math.ceil((Date.now() / 1000 - EXPERIMENT_START) / 86400));
 
@@ -55,7 +50,7 @@ const Polywatch = () => {
           with $100 on July 28, 2026 (scaled down from $10,000, the figure older write-ups use).
           The real version has traded my own money since December 20, 2026. Six other paper
           algorithms are now retired:{' '}
-          <Link to={{ search: '', hash: 'final-scores' }} className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
+          <Link to="?tab=retired" replace className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
             see their final scores
           </Link>
           .{' '}
@@ -76,7 +71,6 @@ const Polywatch = () => {
         <>
           <TabList tabs={TABS} active={tab} onSelect={selectTab} />
           <TabPanel id="overview" active={tab}>
-            <Leaderboard algo={algo} traders={traders} />
             {algos.length > 0 && (
               <div className="mb-4">
                 <EquityChart algos={algos} />
@@ -84,7 +78,7 @@ const Polywatch = () => {
             )}
             <FillTicker algos={algos} />
             <AlgoStats algo={algo} closedPositions={closedPositions} />
-            <FinalScores algos={retiredAlgos} />
+            <Leaderboard algo={algo} traders={traders} />
           </TabPanel>
           <TabPanel id="open" active={tab}>
             <OpenPositions openPositions={openPositions} loading={positionsLoading} />
@@ -94,6 +88,9 @@ const Polywatch = () => {
           </TabPanel>
           <TabPanel id="traders" active={tab}>
             <TraderPnl algo={algo} traders={traders} realTraders={realTraders} loading={tradersLoading} />
+          </TabPanel>
+          <TabPanel id="retired" active={tab}>
+            <FinalScores algos={retiredAlgos} />
           </TabPanel>
         </>
       )}
