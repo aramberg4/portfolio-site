@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRecentFills } from '../../hooks/usePolywatch';
-import { fmtUsd, fmtPrice } from './format';
+import { fmtUsdCents, fmtPrice } from './format';
 
 const shortWallet = (w) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : null);
 
@@ -30,7 +30,7 @@ const FillTicker = ({ algos }) => {
       <span className={SIDE_CLASS[f.side] || 'text-gray-400'}>{f.side.toUpperCase()}</span>
       {f.outcome ? ` ${f.outcome}` : ''}
       {f.marketTitle ? ` “${f.marketTitle}”` : ''}
-      {' @ '}{fmtPrice(f.price)} · {fmtUsd(f.usdc)}
+      {' @ '}{fmtPrice(f.price)} · {fmtUsdCents(f.usdc)}
       {provenance(f) ? <span className="text-gray-600"> · {provenance(f)}</span> : null}
     </span>
   ));

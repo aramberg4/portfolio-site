@@ -1,11 +1,8 @@
-export const fmtUsd = (n) =>
-  `$${Math.round(n).toLocaleString('en-US')}`;
-
 export const fmtUsdCents = (n) =>
   `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const fmtSignedUsd = (n) =>
-  `${n >= 0 ? '+' : '−'}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
+  `${n >= 0 ? '+' : ''}${fmtUsdCents(n)}`;
 
 export const fmtPct = (n) =>
   `${n >= 0 ? '+' : '−'}${Math.abs(n * 100).toFixed(1)}%`;
@@ -27,9 +24,14 @@ export const EXPERIMENT_V2 = Date.UTC(2026, 6, 22, 0, 37, 37) / 1000;
 // so curves show a seam here — drawn on the equity chart.
 export const EXPERIMENT_V3 = Date.UTC(2026, 7, 17, 23, 14, 56) / 1000;
 
+// The bot began trading the real Polymarket US wallet — drawn on the equity chart.
+export const REAL_START = Date.UTC(2026, 11, 20, 19, 48, 29) / 1000;
+
 export const ALGO_COLORS = {
   'top-10-mirror': { bg: '#0891B2', border: '#0E7490' },
 };
+
+export const REAL_COLOR = { bg: '#F59E0B', border: '#F59E0B' };
 
 // For any algo without its own color above.
 export const FALLBACK_COLOR = { bg: '#9CA3AF', border: '#6B7280' };

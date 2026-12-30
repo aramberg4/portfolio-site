@@ -19,16 +19,17 @@ const Polywatch = () => {
       <div className="max-w-6xl mx-auto px-4 text-gray-300">
       <div className="mb-8">
         <div className="flex items-baseline justify-between">
-          <h1 className="text-3xl font-bold text-white">Polywatch Paper Trading</h1>
+          <h1 className="text-3xl font-bold text-white">Polywatch: Paper vs Real Trading</h1>
           <span className="font-mono text-xs text-gray-500 uppercase tracking-widest">
             Day {day} · live · updates 60s
           </span>
         </div>
         <p className="mt-2 text-gray-400 max-w-3xl">
           Top 10 Mirror copies the most profitable bettors on Polymarket's all-time
-          leaderboard, buying when they buy and selling when they sell. It started with
-          $10,000 in paper money on July 28, 2026. Six other algorithms ran alongside it, and
-          all six are now retired:{' '}
+          leaderboard, buying when they buy and selling when they sell. The paper version started
+          with $100 on July 28, 2026 (scaled down from $10,000, the figure older write-ups use).
+          The real version has traded my own money since December 20, 2026. Six other paper
+          algorithms are now retired:{' '}
           <a href="#final-scores" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
             see their final scores
           </a>

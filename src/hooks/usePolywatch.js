@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchAlgos, fetchEquity, fetchPositions, fetchFills } from '../utils/polywatchApi';
+import { fetchAlgos, fetchEquity, fetchPositions, fetchFills, fetchRealEquity } from '../utils/polywatchApi';
 
 const POLL_MS = 60_000;
 
@@ -57,6 +57,12 @@ export function useEquitySeries(algoIds, days) {
     return Object.fromEntries(entries);
   }, [key, days]);
   return { series: data || {}, loading };
+}
+
+/** The real wallet's curve; null until loaded or if the API has no real book. */
+export function useRealEquity(days) {
+  const { data } = usePolled(() => fetchRealEquity(days), [days]);
+  return data;
 }
 
 export function useRecentFills(algoIds) {
