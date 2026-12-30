@@ -35,5 +35,7 @@ export const fetchTraders = (id) => getPaper(`/api/algos/${id}/traders`);
 
 // The real wallet: actual dollars, not scaled.
 export const fetchRealEquity = (days = 30) => get(`/api/live/equity?days=${days}`);
+// Each bet paper made since the real wallet went live, and whether real missed it.
+export const fetchCoverage = () => get('/api/live/coverage');
 // Per trader, the real wallet is percentages only.
 export const fetchRealTraders = () => get('/api/live/traders?mode=live');

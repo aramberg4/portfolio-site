@@ -33,5 +33,7 @@ export const ALGO_COLORS = {
 
 export const REAL_COLOR = { bg: '#F59E0B', border: '#F59E0B' };
 
+export const MISSED_COLOR = { bg: 'rgba(239, 68, 68, 0.45)', border: '#EF4444' };
+
 // For any algo without its own color above.
 export const FALLBACK_COLOR = { bg: '#9CA3AF', border: '#6B7280' };
