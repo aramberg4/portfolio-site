@@ -6,12 +6,13 @@ const fmtDay = (ts) => new Date(ts * 1000).toLocaleDateString('en-US', { month: 
 /**
  * Each line's % gain or loss over the chart's selected range, best first. A line that
  * started partway through the range is measured from its start, so every row shows its date.
- * rows: [{ name, color, points: [{ ts, equity }], equity }], where equity is the live value.
+ * rows: [{ name, color, points: [{ ts, equity }], equity, change? }], where equity is the live value
+ * and change, when given, replaces the gain worked out from the points.
  */
 const Standings = ({ rows, rangeLabel }) => {
   const ranked = rows
     .filter(({ points, equity }) => points[0]?.equity > 0 && typeof equity === 'number')
-    .map((row) => ({ ...row, since: row.points[0].ts, change: row.equity / row.points[0].equity - 1 }))
+    .map((row) => ({ ...row, since: row.points[0].ts, change: row.change ?? row.equity / row.points[0].equity - 1 }))
     .sort((a, b) => b.change - a.change);
 
   return (

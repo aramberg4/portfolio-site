@@ -57,7 +57,9 @@ const ReturnChart = ({ algo }) => {
   const bets = useCoverage();
 
   const paper = series[algo.id] || [];
-  const realSeries = real?.series || [];
+  // Growth is the real book's value with deposits left out, so money added to the wallet isn't a return.
+  const realSeries = (real?.series || []).map((p) => ({ ts: p.ts, equity: p.growth ?? p.equity }));
+  const realNow = real?.growth ?? real?.equity;
   const paperBase = equityAt(paper, REAL_START) ?? paper[0]?.equity;
   const realBase = realSeries[0]?.equity;
   const ready = paperBase > 0 && realBase > 0;
@@ -87,7 +89,7 @@ const ReturnChart = ({ algo }) => {
   });
   const datasets = ready ? [
     line(algo.name, returns(paper, paperBase, algo.equity), ALGO_COLORS[algo.id] || FALLBACK_COLOR),
-    line('Real Top 10 Mirror', returns(realSeries, realBase, real.equity), REAL_COLOR),
+    line('Real Top 10 Mirror', returns(realSeries, realBase, realNow), REAL_COLOR),
   ] : [];
   const showMissed = ready && bets.length > 0;
   if (showMissed) {
