@@ -92,7 +92,10 @@ const EquityChart = ({ algos }) => {
     equity: algo.equity,
   }));
   if (real?.series.length > 0) {
-    rows.splice(1, 0, { name: 'Real Top 10 Mirror', color: REAL_COLOR, points: real.series, equity: real.equity });
+    // The dollar line steps up on a deposit; the gain is read from growth, which leaves deposits out.
+    const from = real.series[0].growth;
+    const change = real.growth > 0 && from > 0 ? real.growth / from - 1 : undefined;
+    rows.splice(1, 0, { name: 'Real Top 10 Mirror', color: REAL_COLOR, points: real.series, equity: real.equity, change });
   }
   const datasets = rows.map((r) => line(r.name, r.color, r.points, r.equity));
   // Dashed and ending at launch, so it can't pass for the real paper line, which starts there.
@@ -112,6 +115,7 @@ const EquityChart = ({ algos }) => {
     { ts: EXPERIMENT_V2, label: 'v2 reset' },
     { ts: EXPERIMENT_V3, label: 'v3' },
     { ts: REAL_START, label: 'Real starts trading' },
+    ...(real?.deposits ?? []).map((d) => ({ ts: d.ts, label: `Real: $${Number(d.amount.toFixed(2))} deposited` })),
   ].map(({ ts, label }) => ({
     index: allTs.length > 0 && ts >= allTs[0] ? allTs.findIndex((t) => t >= ts) : -1,
     label,
